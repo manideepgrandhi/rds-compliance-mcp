@@ -158,7 +158,7 @@ Cluster members are not listed separately; use describe_server on a cluster to s
 | prod-payments (111111111111) | us-east-1 | crm-pg-rr1 | standalone instance | postgres 16.8 | available | on | Environment=prod, Owner=crm-team, Application=crm |
 ~~~
 
-## Which servers have rds.force_ssl off?
+## Which servers have rds.force_ssl off? (parameters not collected)
 
 Tool call: inventory_search {"parameter": "rds.force_ssl"}
 
