@@ -1,0 +1,3114 @@
+{
+  "tool": "rds_backup_compliance_report",
+  "version": "1.9.0",
+  "generated_utc": "2026-11-26 12:00 UTC",
+  "generated_local": "2026-11-26 17:30 IST",
+  "accounts": [
+    {
+      "account": "111111111111",
+      "profile": "prod",
+      "name": "prod-payments",
+      "collected_epoch": 1795694400
+    },
+    {
+      "account": "222222222222",
+      "profile": "nonprod",
+      "name": "nonprod-shared",
+      "collected_epoch": 1795694400
+    },
+    {
+      "account": "333333333333",
+      "profile": "dev",
+      "name": "",
+      "collected_epoch": 1795694400
+    }
+  ],
+  "thresholds": {
+    "manual_older_than": 90,
+    "snapshot_price_per_gb": 0.021,
+    "daily": 7,
+    "daily_max_age_h": 26,
+    "weekly": "auto",
+    "monthly": 12,
+    "yearly": 0,
+    "weekly_min_days": 25,
+    "weekly_max_days": 40,
+    "monthly_min_days": 300,
+    "monthly_max_days": 400,
+    "weekly_weekday": 6,
+    "monthly_weekday": 0,
+    "tolerance_days": 1,
+    "weekly_window_days": 30,
+    "daily_retention_days": 7,
+    "weekly_retention_days": 30,
+    "monthly_retention_days": 365,
+    "ret_tolerance_days": 1,
+    "replica_exempt_engines": [
+      "oracle-*",
+      "aurora-*"
+    ],
+    "tz_label": "IST"
+  },
+  "totals": {
+    "resources": 13,
+    "compliant": 7,
+    "non_compliant": 4,
+    "not_yet_due": 2,
+    "unknown": 0,
+    "compliance": {
+      "compliant": 7,
+      "of": 11,
+      "not_yet_due": 2,
+      "pct": 64
+    }
+  },
+  "regions": [
+    {
+      "account": "111111111111",
+      "region": "ca-central-1",
+      "status": "snapshots only",
+      "resources": 0,
+      "errors": [],
+      "snapshot_scan": true
+    },
+    {
+      "account": "111111111111",
+      "region": "us-east-1",
+      "status": "with databases",
+      "resources": 6,
+      "errors": [],
+      "snapshot_scan": true
+    },
+    {
+      "account": "111111111111",
+      "region": "us-west-2",
+      "status": "with databases",
+      "resources": 2,
+      "errors": [],
+      "snapshot_scan": true
+    },
+    {
+      "account": "222222222222",
+      "region": "ap-south-1",
+      "status": "with databases",
+      "resources": 2,
+      "errors": [],
+      "snapshot_scan": true
+    },
+    {
+      "account": "333333333333",
+      "region": "eu-west-1",
+      "status": "with databases",
+      "resources": 3,
+      "errors": [],
+      "snapshot_scan": true
+    }
+  ],
+  "rows": [
+    {
+      "account_id": "111111111111",
+      "region": "us-east-1",
+      "identifier": "billing-aurora-mysql",
+      "type": "cluster",
+      "engine": "aurora-mysql",
+      "engine_version": "8.0.mysql_aurora.3.08.0",
+      "global_cluster": "",
+      "global_role": "primary",
+      "created": "2024-09-17 00:00 UTC",
+      "created_epoch": 1726531200,
+      "age_days": 800,
+      "retention_days": 7,
+      "last_automated_utc": "2026-11-26 07:00 UTC",
+      "last_automated_local": "2026-11-26 12:30 IST",
+      "daily": {
+        "have": 7,
+        "need": 7,
+        "target": 7,
+        "missing": [],
+        "last_h": 5,
+        "gap": "",
+        "st": "OK"
+      },
+      "weekly": {
+        "have": 3,
+        "need": 4,
+        "target": 4,
+        "missing": [
+          20771
+        ],
+        "st": "FAIL",
+        "dfmt": "week"
+      },
+      "monthly": {
+        "have": 12,
+        "need": 12,
+        "target": 12,
+        "missing": [],
+        "st": "OK",
+        "dfmt": "month"
+      },
+      "yearly": {
+        "st": "OFF"
+      },
+      "latest_weekly": {
+        "st": "OK",
+        "iso": "2026-11-21",
+        "exp_d": 20778,
+        "text": "OK"
+      },
+      "latest_monthly": {
+        "st": "OK",
+        "iso": "2026-11-01",
+        "exp_d": 20758,
+        "text": "OK"
+      },
+      "status": "NON-COMPLIANT",
+      "gaps": "weekly 3/4 missing Sat 14 Nov",
+      "not_yet_due": "",
+      "warnings": "",
+      "settings": {
+        "backup_window": "03:00-03:30",
+        "copy_tags": true,
+        "weekly_retention": "35d",
+        "monthly_retention": "365d",
+        "yearly_retention": "",
+        "plans": "prod-rds-plan / monthly-first-sun, prod-rds-plan / weekly-sat",
+        "schedules": "cron(0 4 ? * 1#1 *) (Etc/UTC), cron(0 5 ? * SAT *) (Etc/UTC)"
+      },
+      "manual": 1,
+      "automated": 7,
+      "backup_points": 16,
+      "retention_mismatch": "weekly point has 35d, expected 30d (x3)",
+      "retention_mismatch_count": 3,
+      "excess": "",
+      "excess_counts": {
+        "daily": 0,
+        "weekly": 0,
+        "monthly": 0
+      },
+      "over_retention": "",
+      "over_retention_count": 0,
+      "pitr": {
+        "on": false,
+        "since": ""
+      },
+      "recovery_points": [
+        {
+          "id": "job-billing-aurora-mysql-1795237200",
+          "c": 1795237200,
+          "date": "2026-11-21 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 21 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1794027600",
+          "c": 1794027600,
+          "date": "2026-11-07 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 07 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1793505600",
+          "c": 1793505600,
+          "date": "2026-11-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Nov (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1793422800",
+          "c": 1793422800,
+          "date": "2026-10-31 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 31 Oct, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1792818000",
+          "c": 1792818000,
+          "date": "2026-10-24 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": false,
+          "reason": "retention 35d = weekly, but Sat 24 Oct is not within ±1d of a checked Saturday (Sat 21 Nov, Sat 14 Nov, Sat 07 Nov, Sat 31 Oct)"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1791086400",
+          "c": 1791086400,
+          "date": "2026-10-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Oct (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1788667200",
+          "c": 1788667200,
+          "date": "2026-09-06 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 06 Sep (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1785643200",
+          "c": 1785643200,
+          "date": "2026-08-02 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 02 Aug (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1783224000",
+          "c": 1783224000,
+          "date": "2026-07-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Jul (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1780804800",
+          "c": 1780804800,
+          "date": "2026-06-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Jun (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1777780800",
+          "c": 1777780800,
+          "date": "2026-05-03 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 03 May (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1775361600",
+          "c": 1775361600,
+          "date": "2026-04-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Apr (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1772337600",
+          "c": 1772337600,
+          "date": "2026-03-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Mar (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1769918400",
+          "c": 1769918400,
+          "date": "2026-02-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Feb (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1767499200",
+          "c": 1767499200,
+          "date": "2026-01-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Jan (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-billing-aurora-mysql-1765080000",
+          "c": 1765080000,
+          "date": "2025-12-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Dec (first Sunday), retention 365d as expected"
+        }
+      ],
+      "account_name": "prod-payments"
+    },
+    {
+      "account_id": "111111111111",
+      "region": "us-east-1",
+      "identifier": "fresh-pg",
+      "type": "instance",
+      "engine": "postgres",
+      "engine_version": "16.4",
+      "global_cluster": "",
+      "global_role": "primary",
+      "created": "2026-11-21 00:00 UTC",
+      "created_epoch": 1795219200,
+      "age_days": 5,
+      "retention_days": 7,
+      "last_automated_utc": "2026-11-26 09:00 UTC",
+      "last_automated_local": "2026-11-26 14:30 IST",
+      "daily": {
+        "have": 5,
+        "need": 5,
+        "target": 7,
+        "missing": [],
+        "last_h": 3,
+        "gap": "",
+        "st": "DUE",
+        "full_on": "28 Nov 2026",
+        "full_on_iso": "2026-11-28 Sat"
+      },
+      "weekly": {
+        "have": 0,
+        "need": 0,
+        "target": 4,
+        "missing": [],
+        "st": "DUE",
+        "dfmt": "week",
+        "full_on": "21 Dec 2026",
+        "full_on_iso": "2026-12-21 Mon"
+      },
+      "monthly": {
+        "have": 0,
+        "need": 0,
+        "target": 12,
+        "missing": [],
+        "st": "DUE",
+        "dfmt": "month",
+        "full_on": "07 Nov 2027",
+        "full_on_iso": "2027-11-07 Sun"
+      },
+      "yearly": {
+        "st": "OFF"
+      },
+      "latest_weekly": {
+        "st": "DUE",
+        "iso": "",
+        "exp_d": 20778,
+        "text": "DUE"
+      },
+      "latest_monthly": {
+        "st": "DUE",
+        "iso": "",
+        "exp_d": 20758,
+        "text": "DUE"
+      },
+      "status": "NOT YET DUE",
+      "gaps": "",
+      "not_yet_due": "daily full on 28 Nov 2026; weekly full on 21 Dec 2026; monthly full on 07 Nov 2027",
+      "warnings": "",
+      "settings": {
+        "backup_window": "04:00-04:30",
+        "copy_tags": true,
+        "weekly_retention": "35d",
+        "monthly_retention": "",
+        "yearly_retention": "",
+        "plans": "prod-rds-plan / weekly-sat",
+        "schedules": "cron(0 5 ? * SAT *) (Etc/UTC)"
+      },
+      "manual": 0,
+      "automated": 6,
+      "backup_points": 1,
+      "retention_mismatch": "",
+      "retention_mismatch_count": 0,
+      "excess": "",
+      "excess_counts": {
+        "daily": 0,
+        "weekly": 0,
+        "monthly": 0
+      },
+      "over_retention": "",
+      "over_retention_count": 0,
+      "pitr": {
+        "on": false,
+        "since": ""
+      },
+      "recovery_points": [
+        {
+          "id": "job-fresh-pg-1795237200",
+          "c": 1795237200,
+          "date": "2026-11-21 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": false,
+          "reason": "retention 35d = weekly, but Sat 21 Nov is not within ±1d of a checked Saturday"
+        }
+      ],
+      "account_name": "prod-payments"
+    },
+    {
+      "account_id": "111111111111",
+      "region": "us-east-1",
+      "identifier": "legacy-mysql",
+      "type": "instance",
+      "engine": "mysql",
+      "engine_version": "8.0.39",
+      "global_cluster": "",
+      "global_role": "primary",
+      "created": "2024-12-26 00:00 UTC",
+      "created_epoch": 1735171200,
+      "age_days": 700,
+      "retention_days": 7,
+      "last_automated_utc": "2026-11-23 10:00 UTC",
+      "last_automated_local": "2026-11-23 15:30 IST",
+      "daily": {
+        "have": 5,
+        "need": 7,
+        "target": 7,
+        "missing": [
+          20781,
+          20782
+        ],
+        "last_h": 74,
+        "gap": "daily: last automated 74h ago; daily 5/7 missing Tue 24 Nov, Wed 25 Nov",
+        "st": "FAIL"
+      },
+      "weekly": {
+        "have": 4,
+        "need": 4,
+        "target": 4,
+        "missing": [],
+        "st": "OK",
+        "dfmt": "week"
+      },
+      "monthly": {
+        "have": 12,
+        "need": 12,
+        "target": 12,
+        "missing": [],
+        "st": "OK",
+        "dfmt": "month"
+      },
+      "yearly": {
+        "st": "OFF"
+      },
+      "latest_weekly": {
+        "st": "OK",
+        "iso": "2026-11-21",
+        "exp_d": 20778,
+        "text": "OK"
+      },
+      "latest_monthly": {
+        "st": "OK",
+        "iso": "2026-11-01",
+        "exp_d": 20758,
+        "text": "OK"
+      },
+      "status": "NON-COMPLIANT",
+      "gaps": "daily: last automated 74h ago; daily 5/7 missing Tue 24 Nov, Wed 25 Nov",
+      "not_yet_due": "",
+      "warnings": "",
+      "settings": {
+        "backup_window": "04:00-04:30",
+        "copy_tags": false,
+        "weekly_retention": "35d",
+        "monthly_retention": "365d",
+        "yearly_retention": "",
+        "plans": "prod-rds-plan / monthly-first-sun, prod-rds-plan / weekly-sat",
+        "schedules": "cron(0 4 ? * 1#1 *) (Etc/UTC), cron(0 5 ? * SAT *) (Etc/UTC)"
+      },
+      "manual": 2,
+      "automated": 7,
+      "backup_points": 17,
+      "retention_mismatch": "weekly point has 35d, expected 30d (x4)",
+      "retention_mismatch_count": 4,
+      "excess": "",
+      "excess_counts": {
+        "daily": 0,
+        "weekly": 0,
+        "monthly": 0
+      },
+      "over_retention": "holds 7 automated backups for 7d retention; 2 older than 7d, oldest rds:legacy-mysql-2026-11-17-10-00 (9d)",
+      "over_retention_count": 2,
+      "pitr": {
+        "on": false,
+        "since": ""
+      },
+      "recovery_points": [
+        {
+          "id": "job-legacy-mysql-1795237200",
+          "c": 1795237200,
+          "date": "2026-11-21 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 21 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-legacy-mysql-1794632400",
+          "c": 1794632400,
+          "date": "2026-11-14 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 14 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-legacy-mysql-1794027600",
+          "c": 1794027600,
+          "date": "2026-11-07 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 07 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-legacy-mysql-1793505600",
+          "c": 1793505600,
+          "date": "2026-11-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Nov (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-legacy-mysql-1793422800",
+          "c": 1793422800,
+          "date": "2026-10-31 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 31 Oct, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-legacy-mysql-1792818000",
+          "c": 1792818000,
+          "date": "2026-10-24 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": false,
+          "reason": "retention 35d = weekly, but Sat 24 Oct is not within ±1d of a checked Saturday (Sat 21 Nov, Sat 14 Nov, Sat 07 Nov, Sat 31 Oct)"
+        },
+        {
+          "id": "job-legacy-mysql-1791086400",
+          "c": 1791086400,
+          "date": "2026-10-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Oct (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-legacy-mysql-1788667200",
+          "c": 1788667200,
+          "date": "2026-09-06 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 06 Sep (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-legacy-mysql-1785643200",
+          "c": 1785643200,
+          "date": "2026-08-02 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 02 Aug (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-legacy-mysql-1783224000",
+          "c": 1783224000,
+          "date": "2026-07-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Jul (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-legacy-mysql-1780804800",
+          "c": 1780804800,
+          "date": "2026-06-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Jun (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-legacy-mysql-1777780800",
+          "c": 1777780800,
+          "date": "2026-05-03 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 03 May (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-legacy-mysql-1775361600",
+          "c": 1775361600,
+          "date": "2026-04-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Apr (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-legacy-mysql-1772337600",
+          "c": 1772337600,
+          "date": "2026-03-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Mar (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-legacy-mysql-1769918400",
+          "c": 1769918400,
+          "date": "2026-02-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Feb (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-legacy-mysql-1767499200",
+          "c": 1767499200,
+          "date": "2026-01-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Jan (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-legacy-mysql-1765080000",
+          "c": 1765080000,
+          "date": "2025-12-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Dec (first Sunday), retention 365d as expected"
+        }
+      ],
+      "account_name": "prod-payments"
+    },
+    {
+      "account_id": "111111111111",
+      "region": "us-east-1",
+      "identifier": "new-aurora-pg16",
+      "type": "cluster",
+      "engine": "aurora-postgresql",
+      "engine_version": "16.4",
+      "global_cluster": "",
+      "global_role": "primary",
+      "created": "2026-11-06 00:00 UTC",
+      "created_epoch": 1793923200,
+      "age_days": 20,
+      "retention_days": 7,
+      "last_automated_utc": "2026-11-26 09:00 UTC",
+      "last_automated_local": "2026-11-26 14:30 IST",
+      "daily": {
+        "have": 7,
+        "need": 7,
+        "target": 7,
+        "missing": [],
+        "last_h": 3,
+        "gap": "",
+        "st": "OK"
+      },
+      "weekly": {
+        "have": 3,
+        "need": 3,
+        "target": 4,
+        "missing": [],
+        "st": "DUE",
+        "dfmt": "week",
+        "full_on": "06 Dec 2026",
+        "full_on_iso": "2026-12-06 Sun"
+      },
+      "monthly": {
+        "have": 0,
+        "need": 0,
+        "target": 12,
+        "missing": [],
+        "st": "DUE",
+        "dfmt": "month",
+        "full_on": "07 Nov 2027",
+        "full_on_iso": "2027-11-07 Sun"
+      },
+      "yearly": {
+        "st": "OFF"
+      },
+      "latest_weekly": {
+        "st": "OK",
+        "iso": "2026-11-21",
+        "exp_d": 20778,
+        "text": "OK"
+      },
+      "latest_monthly": {
+        "st": "DUE",
+        "iso": "",
+        "exp_d": 20758,
+        "text": "DUE"
+      },
+      "status": "NOT YET DUE",
+      "gaps": "",
+      "not_yet_due": "weekly full on 06 Dec 2026; monthly full on 07 Nov 2027",
+      "warnings": "",
+      "settings": {
+        "backup_window": "03:00-03:30",
+        "copy_tags": true,
+        "weekly_retention": "35d",
+        "monthly_retention": "",
+        "yearly_retention": "",
+        "plans": "prod-rds-plan / weekly-sat",
+        "schedules": "cron(0 5 ? * SAT *) (Etc/UTC)"
+      },
+      "manual": 0,
+      "automated": 21,
+      "backup_points": 3,
+      "retention_mismatch": "weekly point has 35d, expected 30d (x3)",
+      "retention_mismatch_count": 3,
+      "excess": "",
+      "excess_counts": {
+        "daily": 0,
+        "weekly": 0,
+        "monthly": 0
+      },
+      "over_retention": "holds 21 automated backups for 7d retention; 13 older than 7d, oldest rds:new-aurora-pg16-2026-11-06-09-00 (20d)",
+      "over_retention_count": 13,
+      "pitr": {
+        "on": false,
+        "since": ""
+      },
+      "recovery_points": [
+        {
+          "id": "job-new-aurora-pg16-1795237200",
+          "c": 1795237200,
+          "date": "2026-11-21 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 21 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-new-aurora-pg16-1794632400",
+          "c": 1794632400,
+          "date": "2026-11-14 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 14 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-new-aurora-pg16-1794027600",
+          "c": 1794027600,
+          "date": "2026-11-07 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 07 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        }
+      ],
+      "account_name": "prod-payments"
+    },
+    {
+      "account_id": "111111111111",
+      "region": "us-east-1",
+      "identifier": "orders-aurora-pg15",
+      "type": "cluster",
+      "engine": "aurora-postgresql",
+      "engine_version": "15.8",
+      "global_cluster": "orders-global",
+      "global_role": "primary",
+      "created": "2024-03-01 00:00 UTC",
+      "created_epoch": 1709251200,
+      "age_days": 1000,
+      "retention_days": 7,
+      "last_automated_utc": "2026-11-26 07:00 UTC",
+      "last_automated_local": "2026-11-26 12:30 IST",
+      "daily": {
+        "have": 7,
+        "need": 7,
+        "target": 7,
+        "missing": [],
+        "last_h": 5,
+        "gap": "",
+        "st": "OK"
+      },
+      "weekly": {
+        "have": 4,
+        "need": 4,
+        "target": 4,
+        "missing": [],
+        "st": "OK",
+        "dfmt": "week"
+      },
+      "monthly": {
+        "have": 12,
+        "need": 12,
+        "target": 12,
+        "missing": [],
+        "st": "OK",
+        "dfmt": "month"
+      },
+      "yearly": {
+        "st": "OFF"
+      },
+      "latest_weekly": {
+        "st": "OK",
+        "iso": "2026-11-21",
+        "exp_d": 20778,
+        "text": "OK"
+      },
+      "latest_monthly": {
+        "st": "OK",
+        "iso": "2026-11-01",
+        "exp_d": 20758,
+        "text": "OK"
+      },
+      "status": "COMPLIANT",
+      "gaps": "",
+      "not_yet_due": "",
+      "warnings": "retention doesn't match: 2 recovery points (2555d, never expires) not counted",
+      "settings": {
+        "backup_window": "03:00-03:30",
+        "copy_tags": false,
+        "weekly_retention": "35d",
+        "monthly_retention": "365d",
+        "yearly_retention": "",
+        "plans": "prod-rds-plan / monthly-first-sun, prod-rds-plan / weekly-sat",
+        "schedules": "cron(0 4 ? * 1#1 *) (Etc/UTC), cron(0 5 ? * SAT *) (Etc/UTC)"
+      },
+      "manual": 4,
+      "automated": 7,
+      "backup_points": 19,
+      "retention_mismatch": "weekly point has 35d, expected 30d (x4)",
+      "retention_mismatch_count": 4,
+      "excess": "",
+      "excess_counts": {
+        "daily": 0,
+        "weekly": 0,
+        "monthly": 0
+      },
+      "over_retention": "",
+      "over_retention_count": 0,
+      "pitr": {
+        "on": false,
+        "since": ""
+      },
+      "recovery_points": [
+        {
+          "id": "job-orders-aurora-pg15-1795237200",
+          "c": 1795237200,
+          "date": "2026-11-21 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 21 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1794830400",
+          "c": 1794830400,
+          "date": "2026-11-16 Mon",
+          "ret": 2555,
+          "class": "mismatch",
+          "status": "COMPLETED",
+          "vault": "Default",
+          "counted": false,
+          "reason": "retention 2555d is outside the weekly range 25-40d (expected 30d) and the monthly range 300-400d (expected 365d)"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1794632400",
+          "c": 1794632400,
+          "date": "2026-11-14 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 14 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1794027600",
+          "c": 1794027600,
+          "date": "2026-11-07 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 07 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1793505600",
+          "c": 1793505600,
+          "date": "2026-11-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Nov (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1793422800",
+          "c": 1793422800,
+          "date": "2026-10-31 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 31 Oct, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1792818000",
+          "c": 1792818000,
+          "date": "2026-10-24 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": false,
+          "reason": "retention 35d = weekly, but Sat 24 Oct is not within ±1d of a checked Saturday (Sat 21 Nov, Sat 14 Nov, Sat 07 Nov, Sat 31 Oct)"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1791086400",
+          "c": 1791086400,
+          "date": "2026-10-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Oct (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1788667200",
+          "c": 1788667200,
+          "date": "2026-09-06 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 06 Sep (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1785643200",
+          "c": 1785643200,
+          "date": "2026-08-02 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 02 Aug (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1783224000",
+          "c": 1783224000,
+          "date": "2026-07-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Jul (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1780804800",
+          "c": 1780804800,
+          "date": "2026-06-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Jun (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1777780800",
+          "c": 1777780800,
+          "date": "2026-05-03 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 03 May (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1775361600",
+          "c": 1775361600,
+          "date": "2026-04-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Apr (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1772337600",
+          "c": 1772337600,
+          "date": "2026-03-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Mar (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1769918400",
+          "c": 1769918400,
+          "date": "2026-02-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Feb (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1767499200",
+          "c": 1767499200,
+          "date": "2026-01-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Jan (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1765080000",
+          "c": 1765080000,
+          "date": "2025-12-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Dec (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-orders-aurora-pg15-1763294400",
+          "c": 1763294400,
+          "date": "2025-11-16 Sun",
+          "ret": null,
+          "class": "mismatch",
+          "status": "COMPLETED",
+          "vault": "Default",
+          "counted": false,
+          "reason": "no expiry (never expires): not weekly or monthly; yearly check is off"
+        }
+      ],
+      "account_name": "prod-payments"
+    },
+    {
+      "account_id": "111111111111",
+      "region": "us-west-2",
+      "identifier": "orders-dr-pg15",
+      "type": "cluster",
+      "engine": "aurora-postgresql",
+      "engine_version": "15.8",
+      "global_cluster": "orders-global",
+      "global_role": "secondary",
+      "created": "2025-04-05 00:00 UTC",
+      "created_epoch": 1743811200,
+      "age_days": 600,
+      "retention_days": 7,
+      "last_automated_utc": "2026-11-26 06:00 UTC",
+      "last_automated_local": "2026-11-26 11:30 IST",
+      "daily": {
+        "st": "N/A",
+        "have": null,
+        "need": null,
+        "gap": "",
+        "missing": []
+      },
+      "weekly": {
+        "st": "N/A"
+      },
+      "monthly": {
+        "st": "N/A"
+      },
+      "yearly": {
+        "st": "N/A"
+      },
+      "latest_weekly": {
+        "st": "N/A",
+        "iso": "",
+        "exp_d": null,
+        "text": "N/A"
+      },
+      "latest_monthly": {
+        "st": "N/A",
+        "iso": "",
+        "exp_d": null,
+        "text": "N/A"
+      },
+      "status": "COMPLIANT",
+      "gaps": "",
+      "not_yet_due": "",
+      "warnings": "",
+      "settings": {
+        "backup_window": "03:00-03:30",
+        "copy_tags": false,
+        "weekly_retention": "",
+        "monthly_retention": "",
+        "yearly_retention": "",
+        "plans": "",
+        "schedules": ""
+      },
+      "manual": 0,
+      "automated": 7,
+      "backup_points": 0,
+      "retention_mismatch": "",
+      "retention_mismatch_count": 0,
+      "excess": "",
+      "excess_counts": {
+        "daily": 0,
+        "weekly": null,
+        "monthly": null
+      },
+      "over_retention": "",
+      "over_retention_count": 0,
+      "pitr": {
+        "on": false,
+        "since": ""
+      },
+      "recovery_points": [],
+      "account_name": "prod-payments"
+    },
+    {
+      "account_id": "111111111111",
+      "region": "us-east-1",
+      "identifier": "reports-pg",
+      "type": "instance",
+      "engine": "postgres",
+      "engine_version": "16.3",
+      "global_cluster": "",
+      "global_role": "primary",
+      "created": "2024-06-09 00:00 UTC",
+      "created_epoch": 1717891200,
+      "age_days": 900,
+      "retention_days": 3,
+      "last_automated_utc": "2026-11-26 08:00 UTC",
+      "last_automated_local": "2026-11-26 13:30 IST",
+      "daily": {
+        "have": 3,
+        "need": 7,
+        "target": 7,
+        "missing": [
+          20777,
+          20778,
+          20779,
+          20780
+        ],
+        "last_h": 4,
+        "gap": "daily: retention 3d < 7d; daily 3/7 missing Fri 20 Nov, Sat 21 Nov, Sun 22 Nov, Mon 23 Nov",
+        "st": "FAIL"
+      },
+      "weekly": {
+        "have": 4,
+        "need": 4,
+        "target": 4,
+        "missing": [],
+        "st": "OK",
+        "dfmt": "week"
+      },
+      "monthly": {
+        "have": 12,
+        "need": 12,
+        "target": 12,
+        "missing": [],
+        "st": "OK",
+        "dfmt": "month"
+      },
+      "yearly": {
+        "st": "OFF"
+      },
+      "latest_weekly": {
+        "st": "OK",
+        "iso": "2026-11-21",
+        "exp_d": 20778,
+        "text": "OK"
+      },
+      "latest_monthly": {
+        "st": "OK",
+        "iso": "2026-11-01",
+        "exp_d": 20758,
+        "text": "OK"
+      },
+      "status": "NON-COMPLIANT",
+      "gaps": "daily: retention 3d < 7d; daily 3/7 missing Fri 20 Nov, Sat 21 Nov, Sun 22 Nov, Mon 23 Nov",
+      "not_yet_due": "",
+      "warnings": "",
+      "settings": {
+        "backup_window": "04:00-04:30",
+        "copy_tags": true,
+        "weekly_retention": "35d",
+        "monthly_retention": "365d",
+        "yearly_retention": "",
+        "plans": "prod-rds-plan / monthly-first-sun, prod-rds-plan / weekly-sat",
+        "schedules": "cron(0 4 ? * 1#1 *) (Etc/UTC), cron(0 5 ? * SAT *) (Etc/UTC)"
+      },
+      "manual": 1,
+      "automated": 3,
+      "backup_points": 21,
+      "retention_mismatch": "weekly point has 35d, expected 30d (x8)",
+      "retention_mismatch_count": 8,
+      "excess": "weekly 8 (expected 4-5)",
+      "excess_counts": {
+        "daily": 0,
+        "weekly": 3,
+        "monthly": 0
+      },
+      "over_retention": "",
+      "over_retention_count": 0,
+      "pitr": {
+        "on": false,
+        "since": ""
+      },
+      "recovery_points": [
+        {
+          "id": "job-reports-pg-1795240800",
+          "c": 1795240800,
+          "date": "2026-11-21 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 21 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-reports-pg-1795237200",
+          "c": 1795237200,
+          "date": "2026-11-21 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 21 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-reports-pg-1794636000",
+          "c": 1794636000,
+          "date": "2026-11-14 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 14 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-reports-pg-1794632400",
+          "c": 1794632400,
+          "date": "2026-11-14 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 14 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-reports-pg-1794031200",
+          "c": 1794031200,
+          "date": "2026-11-07 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 07 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-reports-pg-1794027600",
+          "c": 1794027600,
+          "date": "2026-11-07 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 07 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-reports-pg-1793505600",
+          "c": 1793505600,
+          "date": "2026-11-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Nov (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-reports-pg-1793426400",
+          "c": 1793426400,
+          "date": "2026-10-31 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 31 Oct, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-reports-pg-1793422800",
+          "c": 1793422800,
+          "date": "2026-10-31 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 31 Oct, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-reports-pg-1792818000",
+          "c": 1792818000,
+          "date": "2026-10-24 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": false,
+          "reason": "retention 35d = weekly, but Sat 24 Oct is not within ±1d of a checked Saturday (Sat 21 Nov, Sat 14 Nov, Sat 07 Nov, Sat 31 Oct)"
+        },
+        {
+          "id": "job-reports-pg-1791086400",
+          "c": 1791086400,
+          "date": "2026-10-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Oct (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-reports-pg-1788667200",
+          "c": 1788667200,
+          "date": "2026-09-06 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 06 Sep (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-reports-pg-1785643200",
+          "c": 1785643200,
+          "date": "2026-08-02 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 02 Aug (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-reports-pg-1783224000",
+          "c": 1783224000,
+          "date": "2026-07-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Jul (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-reports-pg-1780804800",
+          "c": 1780804800,
+          "date": "2026-06-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Jun (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-reports-pg-1777780800",
+          "c": 1777780800,
+          "date": "2026-05-03 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 03 May (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-reports-pg-1775361600",
+          "c": 1775361600,
+          "date": "2026-04-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Apr (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-reports-pg-1772337600",
+          "c": 1772337600,
+          "date": "2026-03-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Mar (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-reports-pg-1769918400",
+          "c": 1769918400,
+          "date": "2026-02-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Feb (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-reports-pg-1767499200",
+          "c": 1767499200,
+          "date": "2026-01-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Jan (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-reports-pg-1765080000",
+          "c": 1765080000,
+          "date": "2025-12-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Dec (first Sunday), retention 365d as expected"
+        }
+      ],
+      "account_name": "prod-payments"
+    },
+    {
+      "account_id": "111111111111",
+      "region": "us-west-2",
+      "identifier": "shop-dr-mysql",
+      "type": "cluster",
+      "engine": "aurora-mysql",
+      "engine_version": "8.0.mysql_aurora.3.08.0",
+      "global_cluster": "shop-global",
+      "global_role": "secondary",
+      "created": "2025-07-14 00:00 UTC",
+      "created_epoch": 1752451200,
+      "age_days": 500,
+      "retention_days": 1,
+      "last_automated_utc": "2026-11-26 06:00 UTC",
+      "last_automated_local": "2026-11-26 11:30 IST",
+      "daily": {
+        "st": "N/A",
+        "have": null,
+        "need": null,
+        "gap": "",
+        "missing": []
+      },
+      "weekly": {
+        "st": "N/A"
+      },
+      "monthly": {
+        "st": "N/A"
+      },
+      "yearly": {
+        "st": "N/A"
+      },
+      "latest_weekly": {
+        "st": "N/A",
+        "iso": "",
+        "exp_d": null,
+        "text": "N/A"
+      },
+      "latest_monthly": {
+        "st": "N/A",
+        "iso": "",
+        "exp_d": null,
+        "text": "N/A"
+      },
+      "status": "COMPLIANT",
+      "gaps": "",
+      "not_yet_due": "",
+      "warnings": "",
+      "settings": {
+        "backup_window": "03:00-03:30",
+        "copy_tags": false,
+        "weekly_retention": "",
+        "monthly_retention": "",
+        "yearly_retention": "",
+        "plans": "",
+        "schedules": ""
+      },
+      "manual": 0,
+      "automated": 1,
+      "backup_points": 0,
+      "retention_mismatch": "",
+      "retention_mismatch_count": 0,
+      "excess": "",
+      "excess_counts": {
+        "daily": 0,
+        "weekly": null,
+        "monthly": null
+      },
+      "over_retention": "",
+      "over_retention_count": 0,
+      "pitr": {
+        "on": false,
+        "since": ""
+      },
+      "recovery_points": [],
+      "account_name": "prod-payments"
+    },
+    {
+      "account_id": "222222222222",
+      "region": "ap-south-1",
+      "identifier": "hr-aurora-pg",
+      "type": "cluster",
+      "engine": "aurora-postgresql",
+      "engine_version": "15.8",
+      "global_cluster": "",
+      "global_role": "primary",
+      "created": "2023-08-14 00:00 UTC",
+      "created_epoch": 1691971200,
+      "age_days": 1200,
+      "retention_days": 14,
+      "last_automated_utc": "2026-11-26 10:00 UTC",
+      "last_automated_local": "2026-11-26 15:30 IST",
+      "daily": {
+        "have": 7,
+        "need": 7,
+        "target": 7,
+        "missing": [],
+        "last_h": 2,
+        "gap": "",
+        "st": "OK"
+      },
+      "weekly": {
+        "have": 4,
+        "need": 4,
+        "target": 4,
+        "missing": [],
+        "st": "OK",
+        "dfmt": "week"
+      },
+      "monthly": {
+        "have": 12,
+        "need": 12,
+        "target": 12,
+        "missing": [],
+        "st": "OK",
+        "dfmt": "month"
+      },
+      "yearly": {
+        "st": "OFF"
+      },
+      "latest_weekly": {
+        "st": "OK",
+        "iso": "2026-11-21",
+        "exp_d": 20778,
+        "text": "OK"
+      },
+      "latest_monthly": {
+        "st": "OK",
+        "iso": "2026-11-01",
+        "exp_d": 20758,
+        "text": "OK"
+      },
+      "status": "COMPLIANT",
+      "gaps": "",
+      "not_yet_due": "",
+      "warnings": "",
+      "settings": {
+        "backup_window": "20:30-21:00",
+        "copy_tags": true,
+        "weekly_retention": "35d",
+        "monthly_retention": "365d",
+        "yearly_retention": "",
+        "plans": "prod-rds-plan / monthly-first-sun, prod-rds-plan / weekly-sat",
+        "schedules": "cron(0 4 ? * 1#1 *) (Etc/UTC), cron(0 5 ? * SAT *) (Etc/UTC)"
+      },
+      "manual": 2,
+      "automated": 14,
+      "backup_points": 17,
+      "retention_mismatch": "daily retention 14d, expected 7d; weekly point has 35d, expected 30d (x4)",
+      "retention_mismatch_count": 5,
+      "excess": "",
+      "excess_counts": {
+        "daily": 0,
+        "weekly": 0,
+        "monthly": 0
+      },
+      "over_retention": "",
+      "over_retention_count": 0,
+      "pitr": {
+        "on": false,
+        "since": ""
+      },
+      "recovery_points": [
+        {
+          "id": "job-hr-aurora-pg-1795237200",
+          "c": 1795237200,
+          "date": "2026-11-21 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 21 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-hr-aurora-pg-1794726000",
+          "c": 1794726000,
+          "date": "2026-11-15 Sun",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 14 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-hr-aurora-pg-1794027600",
+          "c": 1794027600,
+          "date": "2026-11-07 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 07 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-hr-aurora-pg-1793505600",
+          "c": 1793505600,
+          "date": "2026-11-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Nov (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-hr-aurora-pg-1793422800",
+          "c": 1793422800,
+          "date": "2026-10-31 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 31 Oct, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-hr-aurora-pg-1792818000",
+          "c": 1792818000,
+          "date": "2026-10-24 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": false,
+          "reason": "retention 35d = weekly, but Sat 24 Oct is not within ±1d of a checked Saturday (Sat 21 Nov, Sat 14 Nov, Sat 07 Nov, Sat 31 Oct)"
+        },
+        {
+          "id": "job-hr-aurora-pg-1791086400",
+          "c": 1791086400,
+          "date": "2026-10-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Oct (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-hr-aurora-pg-1788667200",
+          "c": 1788667200,
+          "date": "2026-09-06 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 06 Sep (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-hr-aurora-pg-1785643200",
+          "c": 1785643200,
+          "date": "2026-08-02 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 02 Aug (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-hr-aurora-pg-1783224000",
+          "c": 1783224000,
+          "date": "2026-07-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Jul (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-hr-aurora-pg-1780804800",
+          "c": 1780804800,
+          "date": "2026-06-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Jun (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-hr-aurora-pg-1777780800",
+          "c": 1777780800,
+          "date": "2026-05-03 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 03 May (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-hr-aurora-pg-1775361600",
+          "c": 1775361600,
+          "date": "2026-04-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Apr (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-hr-aurora-pg-1772337600",
+          "c": 1772337600,
+          "date": "2026-03-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Mar (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-hr-aurora-pg-1769918400",
+          "c": 1769918400,
+          "date": "2026-02-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Feb (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-hr-aurora-pg-1767499200",
+          "c": 1767499200,
+          "date": "2026-01-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Jan (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-hr-aurora-pg-1765080000",
+          "c": 1765080000,
+          "date": "2025-12-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Dec (first Sunday), retention 365d as expected"
+        }
+      ],
+      "account_name": "nonprod-shared"
+    },
+    {
+      "account_id": "222222222222",
+      "region": "ap-south-1",
+      "identifier": "payroll-sqlserver",
+      "type": "instance",
+      "engine": "sqlserver-se",
+      "engine_version": "15.00.4415.2.v1",
+      "global_cluster": "",
+      "global_role": "primary",
+      "created": "2022-10-18 00:00 UTC",
+      "created_epoch": 1666051200,
+      "age_days": 1500,
+      "retention_days": 7,
+      "last_automated_utc": "2026-11-26 04:00 UTC",
+      "last_automated_local": "2026-11-26 09:30 IST",
+      "daily": {
+        "have": 7,
+        "need": 7,
+        "target": 7,
+        "missing": [],
+        "last_h": 8,
+        "gap": "",
+        "st": "OK"
+      },
+      "weekly": {
+        "have": 4,
+        "need": 4,
+        "target": 4,
+        "missing": [],
+        "st": "OK",
+        "dfmt": "week"
+      },
+      "monthly": {
+        "have": 10,
+        "need": 12,
+        "target": 12,
+        "missing": [
+          20611,
+          20702
+        ],
+        "st": "FAIL",
+        "dfmt": "month"
+      },
+      "yearly": {
+        "st": "OFF"
+      },
+      "latest_weekly": {
+        "st": "OK",
+        "iso": "2026-11-21",
+        "exp_d": 20778,
+        "text": "OK"
+      },
+      "latest_monthly": {
+        "st": "OK",
+        "iso": "2026-11-01",
+        "exp_d": 20758,
+        "text": "OK"
+      },
+      "status": "NON-COMPLIANT",
+      "gaps": "monthly 10/12 missing Jun 2026, Sep 2026",
+      "not_yet_due": "",
+      "warnings": "",
+      "settings": {
+        "backup_window": "04:00-04:30",
+        "copy_tags": true,
+        "weekly_retention": "35d",
+        "monthly_retention": "365d",
+        "yearly_retention": "",
+        "plans": "1a2b3c4d-plan / rule-monthly-first-sun, 1a2b3c4d-plan / rule-weekly-sat",
+        "schedules": ""
+      },
+      "manual": 2,
+      "automated": 7,
+      "backup_points": 15,
+      "retention_mismatch": "weekly point has 35d, expected 30d (x4)",
+      "retention_mismatch_count": 4,
+      "excess": "",
+      "excess_counts": {
+        "daily": 0,
+        "weekly": 0,
+        "monthly": 0
+      },
+      "over_retention": "",
+      "over_retention_count": 0,
+      "pitr": {
+        "on": false,
+        "since": ""
+      },
+      "recovery_points": [
+        {
+          "id": "job-payroll-sqlserver-1795237200",
+          "c": 1795237200,
+          "date": "2026-11-21 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 21 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-payroll-sqlserver-1794632400",
+          "c": 1794632400,
+          "date": "2026-11-14 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 14 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-payroll-sqlserver-1794027600",
+          "c": 1794027600,
+          "date": "2026-11-07 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 07 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-payroll-sqlserver-1793505600",
+          "c": 1793505600,
+          "date": "2026-11-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Nov (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-payroll-sqlserver-1793422800",
+          "c": 1793422800,
+          "date": "2026-10-31 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 31 Oct, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-payroll-sqlserver-1792818000",
+          "c": 1792818000,
+          "date": "2026-10-24 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": false,
+          "reason": "retention 35d = weekly, but Sat 24 Oct is not within ±1d of a checked Saturday (Sat 21 Nov, Sat 14 Nov, Sat 07 Nov, Sat 31 Oct)"
+        },
+        {
+          "id": "job-payroll-sqlserver-1791086400",
+          "c": 1791086400,
+          "date": "2026-10-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Oct (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-payroll-sqlserver-1785643200",
+          "c": 1785643200,
+          "date": "2026-08-02 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 02 Aug (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-payroll-sqlserver-1783224000",
+          "c": 1783224000,
+          "date": "2026-07-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Jul (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-payroll-sqlserver-1777780800",
+          "c": 1777780800,
+          "date": "2026-05-03 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 03 May (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-payroll-sqlserver-1775361600",
+          "c": 1775361600,
+          "date": "2026-04-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Apr (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-payroll-sqlserver-1772337600",
+          "c": 1772337600,
+          "date": "2026-03-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Mar (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-payroll-sqlserver-1769918400",
+          "c": 1769918400,
+          "date": "2026-02-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Feb (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-payroll-sqlserver-1767499200",
+          "c": 1767499200,
+          "date": "2026-01-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Jan (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-payroll-sqlserver-1765080000",
+          "c": 1765080000,
+          "date": "2025-12-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Dec (first Sunday), retention 365d as expected"
+        }
+      ],
+      "account_name": "nonprod-shared"
+    },
+    {
+      "account_id": "333333333333",
+      "region": "eu-west-1",
+      "identifier": "dev-aurora-mysql",
+      "type": "cluster",
+      "engine": "aurora-mysql",
+      "engine_version": "8.0.mysql_aurora.3.08.0",
+      "global_cluster": "",
+      "global_role": "primary",
+      "created": "2025-10-22 00:00 UTC",
+      "created_epoch": 1761091200,
+      "age_days": 400,
+      "retention_days": 7,
+      "last_automated_utc": "2026-11-26 08:00 UTC",
+      "last_automated_local": "2026-11-26 13:30 IST",
+      "daily": {
+        "have": 7,
+        "need": 7,
+        "target": 7,
+        "missing": [],
+        "last_h": 4,
+        "gap": "",
+        "st": "OK"
+      },
+      "weekly": {
+        "have": 4,
+        "need": 4,
+        "target": 4,
+        "missing": [],
+        "st": "OK",
+        "dfmt": "week"
+      },
+      "monthly": {
+        "have": 12,
+        "need": 12,
+        "target": 12,
+        "missing": [],
+        "st": "OK",
+        "dfmt": "month"
+      },
+      "yearly": {
+        "st": "OFF"
+      },
+      "latest_weekly": {
+        "st": "OK",
+        "iso": "2026-11-21",
+        "exp_d": 20778,
+        "text": "OK"
+      },
+      "latest_monthly": {
+        "st": "OK",
+        "iso": "2026-11-01",
+        "exp_d": 20758,
+        "text": "OK"
+      },
+      "status": "COMPLIANT",
+      "gaps": "",
+      "not_yet_due": "",
+      "warnings": "retention doesn't match: 1 recovery point (14d) not counted",
+      "settings": {
+        "backup_window": "03:00-03:30",
+        "copy_tags": true,
+        "weekly_retention": "35d",
+        "monthly_retention": "365d",
+        "yearly_retention": "",
+        "plans": "prod-rds-plan / monthly-first-sun, prod-rds-plan / weekly-sat",
+        "schedules": "cron(0 4 ? * 1#1 *) (Etc/UTC), cron(0 5 ? * SAT *) (Etc/UTC)"
+      },
+      "manual": 0,
+      "automated": 7,
+      "backup_points": 18,
+      "retention_mismatch": "weekly point has 35d, expected 30d (x4)",
+      "retention_mismatch_count": 4,
+      "excess": "",
+      "excess_counts": {
+        "daily": 0,
+        "weekly": 0,
+        "monthly": 0
+      },
+      "over_retention": "",
+      "over_retention_count": 0,
+      "pitr": {
+        "on": false,
+        "since": ""
+      },
+      "recovery_points": [
+        {
+          "id": "job-dev-aurora-mysql-1795521600",
+          "c": 1795521600,
+          "date": "2026-11-24 Tue",
+          "ret": 14,
+          "class": "mismatch",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": false,
+          "reason": "retention 14d is outside the weekly range 25-40d (expected 30d) and the monthly range 300-400d (expected 365d)"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1795237200",
+          "c": 1795237200,
+          "date": "2026-11-21 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 21 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1794632400",
+          "c": 1794632400,
+          "date": "2026-11-14 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 14 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1794027600",
+          "c": 1794027600,
+          "date": "2026-11-07 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 07 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1793505600",
+          "c": 1793505600,
+          "date": "2026-11-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Nov (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1793422800",
+          "c": 1793422800,
+          "date": "2026-10-31 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 31 Oct, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1792818000",
+          "c": 1792818000,
+          "date": "2026-10-24 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": false,
+          "reason": "retention 35d = weekly, but Sat 24 Oct is not within ±1d of a checked Saturday (Sat 21 Nov, Sat 14 Nov, Sat 07 Nov, Sat 31 Oct)"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1791086400",
+          "c": 1791086400,
+          "date": "2026-10-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Oct (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1788667200",
+          "c": 1788667200,
+          "date": "2026-09-06 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 06 Sep (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1785643200",
+          "c": 1785643200,
+          "date": "2026-08-02 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 02 Aug (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1783224000",
+          "c": 1783224000,
+          "date": "2026-07-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Jul (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1780804800",
+          "c": 1780804800,
+          "date": "2026-06-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Jun (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1777780800",
+          "c": 1777780800,
+          "date": "2026-05-03 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 03 May (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1775361600",
+          "c": 1775361600,
+          "date": "2026-04-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Apr (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1772337600",
+          "c": 1772337600,
+          "date": "2026-03-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Mar (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1769918400",
+          "c": 1769918400,
+          "date": "2026-02-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Feb (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1767499200",
+          "c": 1767499200,
+          "date": "2026-01-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Jan (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-dev-aurora-mysql-1765080000",
+          "c": 1765080000,
+          "date": "2025-12-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Dec (first Sunday), retention 365d as expected"
+        }
+      ],
+      "account_name": ""
+    },
+    {
+      "account_id": "333333333333",
+      "region": "eu-west-1",
+      "identifier": "erp-oracle",
+      "type": "instance",
+      "engine": "oracle-ee",
+      "engine_version": "19.0.0.0.ru-2024-01.rur-2024-01.r1",
+      "global_cluster": "",
+      "global_role": "primary",
+      "created": "2024-06-09 00:00 UTC",
+      "created_epoch": 1717891200,
+      "age_days": 900,
+      "retention_days": 7,
+      "last_automated_utc": "2026-11-26 07:00 UTC",
+      "last_automated_local": "2026-11-26 12:30 IST",
+      "daily": {
+        "have": 7,
+        "need": 7,
+        "target": 7,
+        "missing": [],
+        "last_h": 5,
+        "gap": "",
+        "st": "OK"
+      },
+      "weekly": {
+        "have": 4,
+        "need": 4,
+        "target": 4,
+        "missing": [],
+        "st": "OK",
+        "dfmt": "week"
+      },
+      "monthly": {
+        "have": 12,
+        "need": 12,
+        "target": 12,
+        "missing": [],
+        "st": "OK",
+        "dfmt": "month"
+      },
+      "yearly": {
+        "st": "OFF"
+      },
+      "latest_weekly": {
+        "st": "OK",
+        "iso": "2026-11-21",
+        "exp_d": 20778,
+        "text": "OK"
+      },
+      "latest_monthly": {
+        "st": "OK",
+        "iso": "2026-11-01",
+        "exp_d": 20758,
+        "text": "OK"
+      },
+      "status": "COMPLIANT",
+      "gaps": "",
+      "not_yet_due": "",
+      "warnings": "",
+      "settings": {
+        "backup_window": "04:00-04:30",
+        "copy_tags": true,
+        "weekly_retention": "35d",
+        "monthly_retention": "365d",
+        "yearly_retention": "",
+        "plans": "prod-rds-plan / monthly-first-sun, prod-rds-plan / weekly-sat",
+        "schedules": "cron(0 4 ? * 1#1 *) (Etc/UTC), cron(0 5 ? * SAT *) (Etc/UTC)"
+      },
+      "manual": 0,
+      "automated": 7,
+      "backup_points": 17,
+      "retention_mismatch": "weekly point has 35d, expected 30d (x4)",
+      "retention_mismatch_count": 4,
+      "excess": "",
+      "excess_counts": {
+        "daily": 0,
+        "weekly": 0,
+        "monthly": 0
+      },
+      "over_retention": "",
+      "over_retention_count": 0,
+      "pitr": {
+        "on": true,
+        "since": "2026-09-27 12:00 UTC"
+      },
+      "recovery_points": [
+        {
+          "id": "job-erp-oracle-1795237200",
+          "c": 1795237200,
+          "date": "2026-11-21 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 21 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-erp-oracle-1794632400",
+          "c": 1794632400,
+          "date": "2026-11-14 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 14 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-erp-oracle-1794027600",
+          "c": 1794027600,
+          "date": "2026-11-07 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 07 Nov, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-erp-oracle-1793505600",
+          "c": 1793505600,
+          "date": "2026-11-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Nov (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-erp-oracle-1793422800",
+          "c": 1793422800,
+          "date": "2026-10-31 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "weekly: counts for Sat 31 Oct, but weekly point has 35d, expected 30d",
+          "retention_mismatch": "weekly point has 35d, expected 30d"
+        },
+        {
+          "id": "job-erp-oracle-1792818000",
+          "c": 1792818000,
+          "date": "2026-10-24 Sat",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": false,
+          "reason": "retention 35d = weekly, but Sat 24 Oct is not within ±1d of a checked Saturday (Sat 21 Nov, Sat 14 Nov, Sat 07 Nov, Sat 31 Oct)"
+        },
+        {
+          "id": "job-erp-oracle-1791086400",
+          "c": 1791086400,
+          "date": "2026-10-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Oct (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "erp-oracle-9c1d",
+          "c": 1790510400,
+          "date": "2026-09-27 Sun",
+          "ret": 35,
+          "class": "weekly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": false,
+          "reason": "continuous backup (point-in-time restore), not a snapshot: never counted"
+        },
+        {
+          "id": "job-erp-oracle-1788667200",
+          "c": 1788667200,
+          "date": "2026-09-06 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 06 Sep (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-erp-oracle-1785643200",
+          "c": 1785643200,
+          "date": "2026-08-02 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 02 Aug (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-erp-oracle-1783224000",
+          "c": 1783224000,
+          "date": "2026-07-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Jul (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-erp-oracle-1780804800",
+          "c": 1780804800,
+          "date": "2026-06-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Jun (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-erp-oracle-1777780800",
+          "c": 1777780800,
+          "date": "2026-05-03 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 03 May (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-erp-oracle-1775361600",
+          "c": 1775361600,
+          "date": "2026-04-05 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 05 Apr (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-erp-oracle-1772337600",
+          "c": 1772337600,
+          "date": "2026-03-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Mar (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-erp-oracle-1769918400",
+          "c": 1769918400,
+          "date": "2026-02-01 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 01 Feb (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-erp-oracle-1767499200",
+          "c": 1767499200,
+          "date": "2026-01-04 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 04 Jan (first Sunday), retention 365d as expected"
+        },
+        {
+          "id": "job-erp-oracle-1765080000",
+          "c": 1765080000,
+          "date": "2025-12-07 Sun",
+          "ret": 365,
+          "class": "monthly",
+          "status": "COMPLETED",
+          "vault": "prod vault",
+          "counted": true,
+          "reason": "monthly: counts for Sun 07 Dec (first Sunday), retention 365d as expected"
+        }
+      ],
+      "account_name": ""
+    },
+    {
+      "account_id": "333333333333",
+      "region": "eu-west-1",
+      "identifier": "erp-oracle-rr",
+      "type": "instance",
+      "engine": "oracle-ee",
+      "engine_version": "19.0.0.0.ru-2024-01.rur-2024-01.r1",
+      "global_cluster": "",
+      "global_role": "replica",
+      "created": "2025-10-22 00:00 UTC",
+      "created_epoch": 1761091200,
+      "age_days": 400,
+      "retention_days": 0,
+      "last_automated_utc": "",
+      "last_automated_local": "",
+      "daily": {
+        "st": "N/A",
+        "have": null,
+        "need": null,
+        "gap": "",
+        "missing": []
+      },
+      "weekly": {
+        "st": "N/A"
+      },
+      "monthly": {
+        "st": "N/A"
+      },
+      "yearly": {
+        "st": "N/A"
+      },
+      "latest_weekly": {
+        "st": "N/A",
+        "iso": "",
+        "exp_d": null,
+        "text": "N/A"
+      },
+      "latest_monthly": {
+        "st": "N/A",
+        "iso": "",
+        "exp_d": null,
+        "text": "N/A"
+      },
+      "status": "COMPLIANT",
+      "gaps": "",
+      "not_yet_due": "",
+      "warnings": "",
+      "settings": {
+        "backup_window": "04:00-04:30",
+        "copy_tags": true,
+        "weekly_retention": "",
+        "monthly_retention": "",
+        "yearly_retention": "",
+        "plans": "",
+        "schedules": ""
+      },
+      "manual": 0,
+      "automated": 0,
+      "backup_points": 0,
+      "retention_mismatch": "",
+      "retention_mismatch_count": 0,
+      "excess": "",
+      "excess_counts": {
+        "daily": 0,
+        "weekly": null,
+        "monthly": null
+      },
+      "over_retention": "",
+      "over_retention_count": 0,
+      "pitr": {
+        "on": false,
+        "since": ""
+      },
+      "recovery_points": [],
+      "account_name": ""
+    }
+  ],
+  "orphan_totals": {
+    "orphaned": 6,
+    "size_gb": 2620,
+    "est_monthly_usd": 55.02,
+    "shared": 2,
+    "unverified": 1,
+    "price_per_gb_month": 0.021,
+    "summary": "6 orphaned snapshots, 2.6 TB, ~$55/month (estimate)"
+  },
+  "orphaned_snapshots": [
+    {
+      "account_id": "111111111111",
+      "region": "ca-central-1",
+      "type": "instance",
+      "id": "retired-oracle-final",
+      "kind": "manual",
+      "source_id": "retired-oracle",
+      "source_account": null,
+      "source_region": null,
+      "engine": "oracle-ee",
+      "engine_version": "19.0.0.0.ru-2024-01.rur-2024-01.r1",
+      "created_epoch": 1717934400,
+      "status": "available",
+      "size_gb": 1000,
+      "encrypted": true,
+      "kms_key": "arn:aws:kms:ca-central-1:111111111111:key/1234abcd-12ab-34cd-56ef-1234567890ab",
+      "source_status": "ORPHANED",
+      "age_days": 900,
+      "est_monthly_usd": 21,
+      "created_utc": "2024-06-09 12:00 UTC",
+      "created_local": "2024-06-09 17:30 IST"
+    },
+    {
+      "account_id": "111111111111",
+      "region": "us-east-1",
+      "type": "cluster",
+      "id": "analytics-aurora-final",
+      "kind": "manual",
+      "source_id": "analytics-aurora",
+      "source_account": null,
+      "source_region": null,
+      "engine": "aurora-postgresql",
+      "engine_version": "14.9",
+      "created_epoch": 1761134400,
+      "status": "available",
+      "size_gb": 500,
+      "encrypted": true,
+      "kms_key": "arn:aws:kms:us-east-1:111111111111:key/1234abcd-12ab-34cd-56ef-1234567890ab",
+      "source_status": "ORPHANED",
+      "age_days": 400,
+      "est_monthly_usd": 10.5,
+      "created_utc": "2025-10-22 12:00 UTC",
+      "created_local": "2025-10-22 17:30 IST"
+    },
+    {
+      "account_id": "222222222222",
+      "region": "ap-south-1",
+      "type": "cluster",
+      "id": "hr-legacy-final",
+      "kind": "manual",
+      "source_id": "hr-legacy-aurora",
+      "source_account": null,
+      "source_region": null,
+      "engine": "aurora-mysql",
+      "engine_version": "5.7.mysql_aurora.2.11.2",
+      "created_epoch": 1769774400,
+      "status": "available",
+      "size_gb": 800,
+      "encrypted": true,
+      "kms_key": "arn:aws:kms:ap-south-1:222222222222:key/1234abcd-12ab-34cd-56ef-1234567890ab",
+      "source_status": "ORPHANED",
+      "age_days": 300,
+      "est_monthly_usd": 16.8,
+      "created_utc": "2026-01-30 12:00 UTC",
+      "created_local": "2026-01-30 17:30 IST"
+    },
+    {
+      "account_id": "111111111111",
+      "region": "us-east-1",
+      "type": "instance",
+      "id": "crm-mysql-before-delete",
+      "kind": "manual",
+      "source_id": "crm-mysql",
+      "source_account": null,
+      "source_region": null,
+      "engine": "mysql",
+      "engine_version": "8.0.35",
+      "created_epoch": 1785326400,
+      "status": "available",
+      "size_gb": 200,
+      "encrypted": false,
+      "kms_key": null,
+      "source_status": "ORPHANED",
+      "age_days": 120,
+      "est_monthly_usd": 4.2,
+      "created_utc": "2026-07-29 12:00 UTC",
+      "created_local": "2026-07-29 17:30 IST"
+    },
+    {
+      "account_id": "111111111111",
+      "region": "us-west-2",
+      "type": "instance",
+      "id": "eu-app-copy",
+      "kind": "manual",
+      "source_id": "eu-app",
+      "source_account": null,
+      "source_region": "eu-central-1",
+      "engine": "mysql",
+      "engine_version": "8.0.39",
+      "created_epoch": 1789646400,
+      "status": "available",
+      "size_gb": 40,
+      "encrypted": true,
+      "kms_key": "arn:aws:kms:us-west-2:111111111111:key/1234abcd-12ab-34cd-56ef-1234567890ab",
+      "source_status": "UNVERIFIED",
+      "age_days": 70,
+      "est_monthly_usd": 0.84,
+      "created_utc": "2026-09-17 12:00 UTC",
+      "created_local": "2026-09-17 17:30 IST"
+    },
+    {
+      "account_id": "111111111111",
+      "region": "us-east-1",
+      "type": "instance",
+      "id": "vendor-copy",
+      "kind": "manual",
+      "source_id": "vendor-src-db",
+      "source_account": "888888888888",
+      "source_region": "us-east-1",
+      "engine": "postgres",
+      "engine_version": "16.3",
+      "created_epoch": 1790510400,
+      "status": "available",
+      "size_gb": 20,
+      "encrypted": true,
+      "kms_key": "arn:aws:kms:us-east-1:111111111111:key/1234abcd-12ab-34cd-56ef-1234567890ab",
+      "source_status": "SHARED",
+      "age_days": 60,
+      "est_monthly_usd": 0.42,
+      "created_utc": "2026-09-27 12:00 UTC",
+      "created_local": "2026-09-27 17:30 IST"
+    },
+    {
+      "account_id": "111111111111",
+      "region": "us-west-2",
+      "type": "instance",
+      "id": "reports-pg-west",
+      "kind": "manual",
+      "source_id": "reports-pg",
+      "source_account": null,
+      "source_region": null,
+      "engine": "postgres",
+      "engine_version": "16.3",
+      "created_epoch": 1791806400,
+      "status": "available",
+      "size_gb": 100,
+      "encrypted": false,
+      "kms_key": null,
+      "source_status": "ORPHANED",
+      "age_days": 45,
+      "est_monthly_usd": 2.1,
+      "created_utc": "2026-10-12 12:00 UTC",
+      "created_local": "2026-10-12 17:30 IST"
+    },
+    {
+      "account_id": "111111111111",
+      "region": "us-east-1",
+      "type": "instance",
+      "id": "vendor-share-1",
+      "kind": "shared",
+      "source_id": "vendor-db",
+      "source_account": "999999999999",
+      "source_region": null,
+      "engine": "postgres",
+      "engine_version": "16.3",
+      "created_epoch": 1793102400,
+      "status": "available",
+      "size_gb": 50,
+      "encrypted": true,
+      "kms_key": "arn:aws:kms:us-east-1:111111111111:key/1234abcd-12ab-34cd-56ef-1234567890ab",
+      "source_status": "SHARED",
+      "age_days": 30,
+      "est_monthly_usd": 1.05,
+      "created_utc": "2026-10-27 12:00 UTC",
+      "created_local": "2026-10-27 17:30 IST"
+    },
+    {
+      "account_id": "111111111111",
+      "region": "us-west-2",
+      "type": "cluster",
+      "id": "orders-aurora-pg15-dr-copy",
+      "kind": "manual",
+      "source_id": "orders-aurora-pg15",
+      "source_account": "111111111111",
+      "source_region": "us-east-1",
+      "engine": "aurora-postgresql",
+      "engine_version": "15.8",
+      "created_epoch": 1794398400,
+      "status": "available",
+      "size_gb": 300,
+      "encrypted": true,
+      "kms_key": "arn:aws:kms:us-west-2:111111111111:key/1234abcd-12ab-34cd-56ef-1234567890ab",
+      "source_status": "EXISTING",
+      "age_days": 15,
+      "est_monthly_usd": 6.3,
+      "created_utc": "2026-11-11 12:00 UTC",
+      "created_local": "2026-11-11 17:30 IST"
+    },
+    {
+      "account_id": "333333333333",
+      "region": "eu-west-1",
+      "type": "instance",
+      "id": "dev-scratch-final",
+      "kind": "manual",
+      "source_id": "dev-scratch",
+      "source_account": null,
+      "source_region": null,
+      "engine": "postgres",
+      "engine_version": "15.7",
+      "created_epoch": 1794830400,
+      "status": "available",
+      "size_gb": 20,
+      "encrypted": false,
+      "kms_key": null,
+      "source_status": "ORPHANED",
+      "age_days": 10,
+      "est_monthly_usd": 0.42,
+      "created_utc": "2026-11-16 12:00 UTC",
+      "created_local": "2026-11-16 17:30 IST"
+    }
+  ]
+}
