@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rds-compliance-mcp: a local MCP server (stdio) for Claude Desktop.
+"""rds-inventory-mcp: a local MCP server (stdio) for Claude Desktop.
 
 Answers questions about RDS metadata from files that rds-backup-compliance,
 rds-patch-compliance and rds-inventory-explorer (--save-data) already write.
@@ -13,12 +13,12 @@ import os
 import re
 import sys
 
-SERVER_NAME = "rds-compliance-mcp"
+SERVER_NAME = "rds-inventory-mcp"
 SERVER_VERSION = "0.1.0"
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 DEFAULT_PROTOCOL = "2025-03-26"
 
-CONF_NAME = "rds_compliance_mcp.conf"
+CONF_NAME = "rds_inventory_mcp.conf"
 REQUIRED_KEYS = ("backup_data", "patch_data", "inventory_data", "max_rows", "log_file")
 
 SOURCES = {
@@ -298,6 +298,9 @@ def tool_backup_status(cfg, args):
     st = norm_status(status, "backup")
     sel = [r for r in scope if (not st or r.get("status", "") == st)
            and (not server or contains(r.get("identifier"), server))]
+    one = None if notes else single_server_hit(sel, server)
+    if one is not None:
+        return "\n".join([header_line(h), ""] + backup_full_lines(one, idx, cfg["max_rows"])), {"sources": [h]}
     lines = [header_line(h)]
     scope_txt = " in %s" % acct if acct else ""
     lines.append("Backup compliance%s: %s." % (scope_txt, backup_summary_text(backup_counts(scope), len(scope))))
@@ -349,8 +352,8 @@ def tool_patch_status(cfg, args):
     idx = account_index("patch", doc)
     rows = [r for r in doc.get("rows", []) if isinstance(r, dict)]
     acct, status, server = args.get("account", ""), args.get("status", ""), args.get("server", "")
-    lines = [header_line(h)]
     mb = (doc.get("meta") or {}).get("max_behind")
+    lines = [header_line(h)]
     limit_txt = " A server is compliant when it is at most %s version(s) behind the latest minor." % mb if mb is not None else ""
     lines.append("Patch compliance, all accounts: %s.%s" % (patch_summary_text(patch_counts(rows), len(rows)), limit_txt))
     scope = [r for r in rows if account_matches(idx, r.get("account_id"), r.get("account_name"), acct)]
@@ -363,6 +366,9 @@ def tool_patch_status(cfg, args):
     st = norm_status(status, "patch")
     sel = [r for r in scope if (not st or (r.get("compliance_status") or "UNKNOWN") == st)
            and (not server or contains(r.get("identifier"), server))]
+    one = single_server_hit(sel, server)
+    if one is not None:
+        return "\n".join([header_line(h), ""] + patch_full_lines(one, idx, mb)), {"sources": [h]}
     what = []
     if st:
         what.append("status %s" % st)
@@ -637,31 +643,6 @@ def inventory_counts_by_engine(doc):
 
 # ---------------------------------------------------------------- describe
 
-def _members_text(d):
-    ms = d.get("members") or []
-    if not ms or not isinstance(ms, list) or not isinstance(ms[0], dict):
-        return ""
-    parts = []
-    for m in ms:
-        parts.append("%s (%s, %s)" % (m.get("name"), m.get("role"), m.get("class") or "?"))
-    return "%s: %s" % (plural(len(ms), "member"), ", ".join(parts))
-
-
-def _pending_lines(d):
-    out = []
-    for p in d.get("pending") or []:
-        when = []
-        if p.get("auto_applied_after"):
-            when.append("auto-applied after %s" % local_of(p["auto_applied_after"]))
-        if p.get("forced_apply"):
-            when.append("forced apply %s" % local_of(p["forced_apply"]))
-        out.append("%s: %s%s" % (p.get("action"), p.get("description") or "", (" (" + ", ".join(when) + ")") if when else ""))
-    for mp in d.get("member_pending") or []:
-        for p in mp.get("pending") or []:
-            out.append("on member %s: %s: %s" % (mp.get("name"), p.get("action"), p.get("description") or ""))
-    return out
-
-
 def tool_describe_server(cfg, args):
     ident = (args.get("server") or args.get("identifier") or "").strip()
     if not ident:
@@ -706,56 +687,16 @@ def tool_describe_server(cfg, args):
         idx = account_index("inventory", doc)
         inv_hits = pick("inventory", "name")
         if not inv_hits:
-            lines.append("- Inventory: %s is not in the inventory data." % ident)
-        for r in inv_hits[:cfg["max_rows"]]:
+            lines.append("Inventory: %s is not in the inventory data." % ident)
+        for n, r in enumerate(inv_hits[:cfg["max_rows"]]):
             found = True
-            d = r.get("d") or {}
-            lines.append("Inventory: %s is a %s, %s %s, in %s, %s. Status: %s." % (
-                r.get("name"), TYPE_LABEL.get(r.get("type"), r.get("type")), r.get("engine"), r.get("version"),
-                account_label(idx, r.get("account")), r.get("region") or "(global)", r.get("status")))
-            if r.get("type") == "member":
-                lines.append("- Member of cluster %s (%s)." % ((d.get("cluster") or {}).get("name"),
-                                                               (d.get("cluster") or {}).get("role")))
-            mt = _members_text(d)
-            if mt:
-                lines.append("- " + mt + ".")
-            if r.get("type") == "global":
-                lines.append("- Primary region: %s. Members: %s." % (d.get("primary_region"), ", ".join(
-                    "%s (%s, %s)" % (m.get("name"), m.get("region"), m.get("role")) for m in d.get("members") or [])))
-            if "deletion_protection" in d:
-                lines.append("- Deletion protection is %s, storage is %s%s." % (
-                    yesno(d.get("deletion_protection")),
-                    "encrypted" if d.get("storage_encrypted") else "not encrypted",
-                    (", IAM database authentication is %s" % yesno(d.get("iam_auth"))) if "iam_auth" in d else ""))
-            b = d.get("backup") or {}
-            if b:
-                lines.append("- Backups are kept for %s days, backup window %s." % (
-                    b.get("retention_days"), local_of(b.get("window"))))
-            mw = d.get("maintenance_window")
-            if mw:
-                lines.append("- Maintenance window %s." % local_of(mw))
-            for p in _pending_lines(d):
-                lines.append("- Pending: %s." % p)
-            if tag_list(r):
-                lines.append("- Tags: %s." % tag_text(r))
-            eps = []
-            if d.get("writer_endpoint"):
-                eps.append("writer %s" % d["writer_endpoint"])
-            if d.get("reader_endpoint"):
-                eps.append("reader %s" % d["reader_endpoint"])
-            if not eps and r.get("endpoint"):
-                eps.append(r["endpoint"])
-            for e in eps:
-                lines.append("- Endpoint: %s" % e)
-            requested = ((doc.get("meta") or {}).get("parameters") or {}).get("requested")
-            if args.get("parameter"):
-                if not requested:
-                    lines.append("- Parameters were not collected in this file.")
-                else:
-                    v = effective_parameter(doc, r, args["parameter"])
-                    lines.append("- Parameter %s: %s" % (args["parameter"], ("%s (%s, group %s)" % v) if v else "no value in this file"))
-            elif not requested:
-                lines.append("- Parameters were not collected in this file.")
+            if n or lines:
+                lines.append("")
+            lines.extend(inventory_full_lines(doc, r, idx))
+            lines.append("")
+            lines.extend(inventory_parameter_lines(doc, r, (args.get("parameter") or "").strip()))
+        if len(inv_hits) > cfg["max_rows"]:
+            lines.append(limit_rows(inv_hits, cfg["max_rows"])[1].strip())
     else:
         lines.append("Inventory: %s" % inv)
 
@@ -769,24 +710,12 @@ def tool_describe_server(cfg, args):
         hits = pick("backup", "identifier")
         for r in hits[:cfg["max_rows"]]:
             found = True
-            s = "- Backup: %s" % (r.get("status") or "").lower()
-            if r.get("gaps"):
-                s += ", because %s" % r["gaps"]
-            if r.get("status") == "NOT YET DUE" and r.get("not_yet_due"):
-                s += ", %s" % r["not_yet_due"]
-            lines.append("%s. (%s, %s, %s %s)" % (s, account_label(idx, r.get("account_id"), r.get("account_name")),
-                                                 r.get("region"), r.get("engine"), r.get("engine_version")))
-            per = []
-            for k in ("daily", "weekly", "monthly"):
-                o = r.get(k) or {}
-                if o.get("have") is None:
-                    per.append("%s %s" % (k, o.get("st", "n/a")))
-                else:
-                    per.append("%s %s/%s %s" % (k, o.get("have"), o.get("need"), o.get("st", "")))
-            lines.append("  - %s. Retention %s days. Last automated backup %s." % (
-                "; ".join(per), r.get("retention_days"), r.get("last_automated_local") or "none"))
+            lines.append("")
+            lines.append("Backup:")
+            lines.extend(backup_full_lines(r, idx, cfg["max_rows"]))
         if not hits:
-            lines.append("- Backup: %s is not in the backup report." % ident)
+            lines.append("")
+            lines.append("Backup: %s is not in the backup report." % ident)
     else:
         lines.append("Backup: %s" % bk)
 
@@ -801,26 +730,17 @@ def tool_describe_server(cfg, args):
         mb = (doc.get("meta") or {}).get("max_behind")
         for r in hits[:cfg["max_rows"]]:
             found = True
-            st = (r.get("compliance_status") or "UNKNOWN").lower()
-            behind = r.get("versions_behind")
-            s = "- Patch: %s. Current %s, latest minor %s" % (st, r.get("current_version") or "?",
-                                                             r.get("latest_minor_version") or "?")
-            if behind is not None:
-                s += ", %s version(s) behind" % behind
-            if mb is not None:
-                s += ", limit %s" % mb
-            if r.get("note"):
-                s += ". Note: %s" % r["note"]
-            lines.append("%s. (%s, %s, %s)" % (s, account_label(idx, r.get("account_id"), r.get("account_name")),
-                                              r.get("region"), r.get("engine")))
+            lines.append("")
+            lines.append("Patch:")
+            lines.extend(patch_full_lines(r, idx, mb))
         if not hits:
-            lines.append("- Patch: %s is not in the patch report." % ident)
+            lines.append("Patch: %s is not in the patch report." % ident)
     else:
         lines.append("Patch: %s" % pt)
 
     if not found:
         lines.insert(0, "No server named '%s' was found in the configured files." % ident)
-    top = ["Sources:"] + ["- " + header_line(h) for h in headers]
+    top = [header_line(h) for h in headers]
     return "\n".join(top + [""] + lines), {"sources": headers}
 
 
@@ -919,6 +839,654 @@ def tool_counts_by_account(cfg, args):
     return "\n".join(top + body), {"sources": headers}
 
 
+# ---------------------------------------------------------------- full records (one server)
+
+def _yn(v):
+    if v is True:
+        return "yes"
+    if v is False:
+        return "no"
+    return "unknown"
+
+
+def _or_none(v):
+    if v is None or v == "" or v == []:
+        return "none"
+    if isinstance(v, list):
+        return ", ".join(str(x) for x in v)
+    return str(v)
+
+
+def _when(v):
+    """Local time of a {utc, local} value, else none."""
+    s = local_of(v) if v else ""
+    return s or "none"
+
+
+def _val(v):
+    """Plain text for any stored value."""
+    if v is None or v == "" or v == [] or v == {}:
+        return "none"
+    if isinstance(v, bool):
+        return _yn(v)
+    if isinstance(v, dict):
+        if "local" in v or "utc" in v:
+            return _when(v)
+        return ", ".join("%s %s" % (k.replace("_", " "), _val(x)) for k, x in v.items())
+    if isinstance(v, list):
+        return ", ".join(_val(x) for x in v)
+    return str(v)
+
+
+def _label(k):
+    return k.replace("_", " ").capitalize()
+
+
+def _is_secret_key(k):
+    k = k.lower()
+    return "password" in k and "managed" not in k
+
+
+class _Seen:
+    """Tracks which stored keys a formatter printed, so any other key is still shown."""
+
+    def __init__(self, obj):
+        self.obj = obj if isinstance(obj, dict) else {}
+        self.keys = set()
+
+    def get(self, k, default=None):
+        self.keys.add(k)
+        return self.obj.get(k, default)
+
+    def has(self, k):
+        self.keys.add(k)
+        return k in self.obj
+
+    def rest(self, skip=()):
+        out = []
+        for k, v in self.obj.items():
+            if k in self.keys or k in skip or _is_secret_key(k):
+                continue
+            out.append("%s: %s" % (_label(k), _val(v)))
+        return out
+
+
+def _join(parts):
+    return ". ".join(p for p in parts if p)
+
+
+def _ca_text(ca):
+    if not ca:
+        return "none"
+    if isinstance(ca, list):
+        return "; ".join(_ca_text(c) for c in ca) if ca else "none"
+    return "%s, valid till %s" % (ca.get("id"), _when(ca.get("valid_till")))
+
+
+def _pending_text(p):
+    when = []
+    if p.get("opt_in"):
+        when.append(str(p["opt_in"]).replace("-", " "))
+    if p.get("auto_applied_after"):
+        when.append(("" if p.get("opt_in") else "auto-applied after ") + _when(p["auto_applied_after"]))
+    if p.get("forced_apply"):
+        when.append("forced apply %s" % _when(p["forced_apply"]))
+    return "%s: %s%s" % (p.get("action"), p.get("description") or "", (" (" + ", ".join(when) + ")") if when else "")
+
+
+def _master_parts(m):
+    if not isinstance(m, dict):
+        return []
+    parts = ["Master username: %s" % _or_none(m.get("username")),
+             "Password managed by RDS: %s" % _yn(m.get("managed"))]
+    if m.get("secret_arn") or m.get("secret_status") or m.get("secret_kms"):
+        parts.append("Secrets Manager secret: %s (status %s)" % (_or_none(m.get("secret_arn")),
+                                                                 _or_none(m.get("secret_status"))))
+        if m.get("secret_kms"):
+            parts.append("Secret KMS key: %s" % m["secret_kms"])
+    return parts
+
+
+def _member_line(m):
+    parts = [m.get("name") or "?", m.get("role") or "?"]
+    if m.get("promotion_tier") is not None:
+        parts.append("tier %s" % m["promotion_tier"])
+    parts += [m.get("class") or "?", m.get("az") or "?", m.get("status") or "?"]
+    if m.get("param_group"):
+        parts.append("parameter group %s" % m["param_group"])
+    if "auto_minor" in m:
+        parts.append("auto minor %s" % yesno(m.get("auto_minor")))
+    if "pi" in m:
+        parts.append("Performance Insights %s" % yesno(m.get("pi")))
+    return "  ".join(str(p) for p in parts)
+
+
+def inventory_full_lines(doc, r, idx):
+    """All inventory metadata stored for one resource, with plain labels."""
+    top = _Seen(r)
+    d = _Seen(r.get("d") or {})
+    t = r.get("type")
+    out = []
+    name = top.get("name")
+    tl = top.get("type_label") or TYPE_LABEL.get(t, t)
+    if t == "instance":
+        tl = "standalone instance"
+    head = "%s, %s, %s %s" % (name, tl, top.get("engine"), top.get("version"))
+    if top.get("class") and t != "cluster" or (t == "cluster" and r.get("class")):
+        head += ", %s" % r.get("class")
+    out.append(head)
+    acct = "Account: %s" % account_label(idx, top.get("account"))
+    if top.get("profile"):
+        acct += ", profile %s" % r.get("profile")
+    acct += ", region %s" % (top.get("region") or "global")
+    regions = top.get("regions")
+    if isinstance(regions, list) and len(regions) > 1:
+        acct += " (regions %s)" % ", ".join(regions)
+    out.append(acct)
+    st = ["Status: %s" % _or_none(top.get("status"))]
+    if d.has("engine_mode"):
+        st.append("Engine mode: %s" % _or_none(d.get("engine_mode")))
+    if d.has("created"):
+        st.append("Created: %s" % _when(d.get("created")))
+    out.append(_join(st))
+    out.append("ARN: %s" % _or_none(top.get("id")))
+    if d.has("resource_id"):
+        out.append("Resource ID: %s" % _or_none(d.get("resource_id")))
+    out.append("")
+
+    if t == "cluster":
+        out.append("Writer endpoint: %s" % _or_none(d.get("writer_endpoint") or top.get("endpoint")))
+        out.append("Reader endpoint: %s" % _or_none(d.get("reader_endpoint")))
+        for e in d.get("custom_endpoints") or []:
+            s = "Custom endpoint: %s (%s, %s), %s" % (e.get("name"), e.get("type"), e.get("status"), e.get("endpoint"))
+            if e.get("static"):
+                s += ", static members %s" % ", ".join(e["static"])
+            if e.get("excluded"):
+                s += ", excluded members %s" % ", ".join(e["excluded"])
+            out.append(s)
+        d.get("custom_endpoints")
+        out.append("Port: %s" % _or_none(d.get("port")))
+        out.append("")
+        ms = d.get("members") or []
+        out.append("Members (%d):" % len(ms))
+        for m in ms:
+            out.append(_member_line(m))
+        out.append("Writer: %s" % _or_none(d.get("writer")))
+        out.append("")
+        out.append(_join(["Multi-AZ: %s" % _yn(d.get("multi_az")),
+                          "Availability zones: %s" % _or_none(d.get("azs"))]))
+        stor = ["Storage type: %s" % _or_none(d.get("storage_type"))]
+        if d.get("allocated_gb") is not None:
+            stor.append("Allocated: %s GB" % d.get("allocated_gb"))
+        if d.get("iops") is not None:
+            stor.append("IOPS: %s" % d.get("iops"))
+        if d.get("storage_throughput") is not None:
+            stor.append("Throughput: %s" % d.get("storage_throughput"))
+        stor.append("Encrypted: %s" % _yn(d.get("storage_encrypted")))
+        for k in ("allocated_gb", "iops", "storage_throughput"):
+            d.get(k)
+        out.append(_join(stor))
+        out.append("KMS key: %s" % _or_none(d.get("kms_key")))
+        out.append(_join(["Subnet group: %s" % _or_none(d.get("subnet_group")),
+                          "Network: %s" % _or_none(d.get("network_type")),
+                          "Security groups: %s" % _or_none(d.get("security_groups"))]))
+        out.append("Cluster parameter group: %s" % _or_none(d.get("param_group")))
+        out.append(_join(["Deletion protection: %s" % yesno(d.get("deletion_protection")),
+                          "IAM database authentication: %s" % yesno(d.get("iam_auth"))]))
+        out.append(_join(_master_parts(d.get("master"))))
+        out.append("Database name: %s" % _or_none(d.get("database_name")))
+        b = d.get("backup") or {}
+        out.append(_join(["Backup retention: %s %s" % (_or_none(b.get("retention_days")), "day" if b.get("retention_days") == 1 else "days"),
+                          "Backup window: %s" % _when(b.get("window"))]))
+        out.append(_join(["Earliest restorable: %s" % _when(b.get("earliest_restorable")),
+                          "Latest restorable: %s" % _when(b.get("latest_restorable"))]))
+        ct = ["Copy tags to snapshot: %s" % _yn(b.get("copy_tags_to_snapshot"))]
+        if b.get("backtrack_window") is not None:
+            ct.append("Backtrack window: %s hours" % b["backtrack_window"])
+        out.append(_join(ct))
+        out.append("Maintenance window: %s" % _when(d.get("maintenance_window")))
+        am = []
+        if d.get("auto_minor_cluster") is not None:
+            am.append("Auto minor upgrade on cluster: %s" % yesno(d.get("auto_minor_cluster")))
+        amm = d.get("auto_minor_members")
+        if isinstance(amm, dict):
+            am.append("Auto minor upgrade on members: %s on, %s off" % (amm.get("on", 0), amm.get("off", 0)))
+        d.get("auto_minor_cluster")
+        d.get("auto_minor_members")
+        if am:
+            out.append(_join(am))
+        if d.get("ca"):
+            out.append("Certificate: %s" % _ca_text(d.get("ca")))
+        else:
+            d.get("ca")
+        if d.has("member_cas"):
+            out.append("Certificate on members: %s" % _ca_text(d.get("member_cas")))
+        pi = []
+        if d.get("pi_enabled") is not None:
+            pi.append("Performance Insights: %s" % yesno(d.get("pi_enabled")))
+        d.get("pi_enabled")
+        pi.append("Performance Insights KMS: %s" % _or_none(d.get("pi_kms")))
+        out.append(_join(pi))
+        g = d.get("global")
+        gs = "Global cluster: %s" % (g.get("name") if isinstance(g, dict) else "none")
+        gl = [gs]
+        if d.get("global_write_forwarding") is not None:
+            gl.append("Global write forwarding: %s" % d.get("global_write_forwarding"))
+        if d.get("local_write_forwarding") is not None:
+            gl.append("Local write forwarding: %s" % _val(d.get("local_write_forwarding")))
+        d.get("global_write_forwarding")
+        d.get("local_write_forwarding")
+        rr = d.get("read_replicas") or []
+        gl.append("Read replicas: %s" % (", ".join(x.get("name", str(x)) if isinstance(x, dict) else str(x)
+                                                  for x in rr) if rr else "none"))
+        gl.append("Log exports: %s" % _or_none(d.get("logs_exports")))
+        out.append(_join(gl))
+        if d.get("replication_source"):
+            out.append("Replication source: %s" % _val(d.get("replication_source")))
+        else:
+            d.get("replication_source")
+        out.append("Engine lifecycle: %s" % _or_none(d.get("engine_lifecycle")))
+    elif t in ("instance", "member"):
+        if t == "member":
+            c = d.get("cluster") or {}
+            out.append("Member of cluster: %s (%s)" % (_or_none(c.get("name")), _or_none(c.get("role"))))
+        out.append("Endpoint: %s" % _or_none(d.get("endpoint") or top.get("endpoint")))
+        out.append("Port: %s" % _or_none(d.get("port")))
+        out.append("")
+        az = ["Availability zone: %s" % _or_none(d.get("az"))]
+        if d.get("secondary_az"):
+            az.append("Secondary zone: %s" % d.get("secondary_az"))
+        d.get("secondary_az")
+        az.append("Multi-AZ: %s" % _yn(d.get("multi_az")))
+        if "public" in d.obj:
+            az.append("Publicly accessible: %s" % _yn(d.get("public")))
+        out.append(_join(az))
+        s = d.get("storage") or {}
+        stor = ["Storage type: %s" % _or_none(s.get("type")), "Allocated: %s GB" % _or_none(s.get("allocated_gb"))]
+        if s.get("max_allocated_gb") is not None:
+            stor.append("Max allocated (autoscaling): %s GB" % s["max_allocated_gb"])
+        if s.get("iops") is not None:
+            stor.append("IOPS: %s" % s["iops"])
+        if s.get("throughput") is not None:
+            stor.append("Throughput: %s" % s["throughput"])
+        stor.append("Encrypted: %s" % _yn(d.get("storage_encrypted")))
+        out.append(_join(stor))
+        out.append("KMS key: %s" % _or_none(d.get("kms_key")))
+        out.append(_join(["Subnet group: %s" % _or_none(d.get("subnet_group")), "VPC: %s" % _or_none(d.get("vpc")),
+                          "Network: %s" % _or_none(d.get("network_type")),
+                          "Security groups: %s" % _or_none(d.get("security_groups"))]))
+        pgs = d.get("param_groups") or []
+        out.append("Parameter group: %s" % (", ".join("%s (%s)" % (g.get("name"), g.get("status")) if isinstance(g, dict)
+                                                     else str(g) for g in pgs) if pgs else "none"))
+        out.append("Option groups: %s" % _or_none(d.get("option_groups")))
+        out.append(_join(["Deletion protection: %s" % yesno(d.get("deletion_protection")),
+                          "IAM database authentication: %s" % yesno(d.get("iam_auth"))]))
+        out.append(_join(_master_parts(d.get("master"))))
+        out.append("Database name: %s" % _or_none(d.get("database_name")))
+        b = d.get("backup") or {}
+        bl = ["Backup retention: %s %s" % (_or_none(b.get("retention_days")), "day" if b.get("retention_days") == 1 else "days"),
+              "Backup window: %s" % _when(b.get("window"))]
+        if b.get("latest_restorable"):
+            bl.append("Latest restorable: %s" % _when(b.get("latest_restorable")))
+        bl.append("Copy tags to snapshot: %s" % _yn(b.get("copy_tags_to_snapshot")))
+        out.append(_join(bl))
+        out.append("Maintenance window: %s" % _when(d.get("maintenance_window")))
+        out.append("Auto minor upgrade: %s" % yesno(d.get("auto_minor")))
+        out.append("Certificate: %s" % _ca_text(d.get("ca")))
+        pi = d.get("pi") or {}
+        pl = ["Performance Insights: %s" % yesno(pi.get("enabled"))]
+        if pi.get("retention_days") is not None:
+            pl.append("retention %s days" % pi["retention_days"])
+        if pi.get("kms"):
+            pl.append("KMS key %s" % pi["kms"])
+        out.append(_join(pl))
+        mi = d.get("monitoring_interval")
+        out.append("Enhanced monitoring: %s" % ("off" if not mi else "every %s seconds" % mi))
+        reps = d.get("replicas") or []
+        rl = []
+        if t == "instance" or d.get("source"):
+            src = d.get("source")
+            rl.append("Replication source: %s" % (("%s (%s)" % (src.get("name"), src.get("region")))
+                                                  if isinstance(src, dict) else "none"))
+        d.get("source")
+        rl.append("Read replicas: %s" % (", ".join("%s (%s)" % (x.get("name"), x.get("region")) if isinstance(x, dict)
+                                                   else str(x) for x in reps) if reps else "none"))
+        g = d.get("global")
+        rl.append("Global cluster: %s" % (g.get("name") if isinstance(g, dict) else "none"))
+        if d.get("promotion_tier") is not None:
+            rl.append("Promotion tier: %s" % d.get("promotion_tier"))
+        d.get("promotion_tier")
+        out.append(_join(rl))
+        out.append(_join(["Log exports: %s" % _or_none(d.get("logs_exports")),
+                          "License: %s" % _or_none(d.get("license"))]))
+        out.append("Engine lifecycle: %s" % _or_none(d.get("engine_lifecycle")))
+        if t == "instance":
+            d.get("cluster")
+    elif t == "global":
+        out.append("Endpoint: %s" % _or_none(d.get("endpoint") or top.get("endpoint")))
+        out.append(_join(["Primary region: %s" % _or_none(d.get("primary_region")),
+                          "Secondary regions: %s" % _or_none(d.get("secondary_regions"))]))
+        ms = d.get("members") or []
+        out.append("Member clusters (%d):" % len(ms))
+        for m in ms:
+            parts = [m.get("name") or "?", m.get("role") or "?", m.get("region") or "?"]
+            if m.get("account"):
+                parts.append("account %s" % m["account"])
+            parts.append("write forwarding %s" % _or_none(m.get("write_forwarding")))
+            if m.get("sync"):
+                parts.append("sync %s" % m["sync"])
+            if m.get("readers"):
+                parts.append("readers %s" % ", ".join(m["readers"]))
+            out.append("  ".join(str(p) for p in parts))
+        out.append(_join(["Write forwarding enabled on: %s" % _or_none(d.get("write_forwarding")),
+                          "Failover: %s" % _val(d.get("failover"))]))
+        out.append(_join(["Deletion protection: %s" % yesno(d.get("deletion_protection")),
+                          "Storage encrypted: %s" % _yn(d.get("storage_encrypted"))]))
+        out.append("Database name: %s" % _or_none(d.get("database_name")))
+        out.append("Engine lifecycle: %s" % _or_none(d.get("engine_lifecycle")))
+
+    pend = []
+    for p in d.get("pending") or []:
+        pend.append(_pending_text(p))
+    for mp in d.get("member_pending") or []:
+        for p in mp.get("pending") or []:
+            pend.append("on member %s: %s" % (mp.get("name"), _pending_text(p)))
+    d.get("pending")
+    d.get("member_pending")
+    if t != "global" or pend:
+        out.append("")
+        if pend:
+            out.append("Pending:")
+            out.extend(pend)
+        else:
+            out.append("Pending: none")
+    out.append("")
+    out.append("Tags: %s" % (tag_text(r) or "none"))
+    top.get("tags")
+
+    # anything stored that the lines above did not print
+    extra = []
+    for src, skip in ((d, ("members",)), (top, ("d", "raw", "csv", "search", "ins", "type", "endpoint",
+                                                 "pending_count", "pending_total"))):
+        for k, v in src.obj.items():
+            if k in src.keys or k in skip or _is_secret_key(k):
+                continue
+            if _val(v) == "none":
+                continue
+            extra.append("%s: %s" % (_label(k), _val(v)))
+    if extra:
+        out.append("")
+        out.append("Other stored details:")
+        out.extend(extra)
+    return out
+
+
+def _group_params_text(g):
+    if g is None:
+        return "group not found in this file"
+    if g.get("error"):
+        return "could not be read: %s" % g["error"]
+    items = ["%s=%s" % (p.get("Name"), p.get("ParameterValue")) for p in g.get("user") or []]
+    items += ["%s=%s (system)" % (p.get("Name"), p.get("ParameterValue")) for p in g.get("system") or []]
+    return ", ".join(items) if items else "no parameters set on the group (engine defaults)"
+
+
+def inventory_parameter_lines(doc, r, wanted=""):
+    requested = ((doc.get("meta") or {}).get("parameters") or {}).get("requested")
+    regions = ((doc.get("source") or {}).get("regions")) or []
+    if not requested or not any(isinstance(x, dict) and x.get("params") for x in regions):
+        return ["Parameters: not collected in this file. Run rds-inventory-explorer with --with-parameters "
+                "and --save-data to include them."]
+    if r.get("type") == "global":
+        return ["Parameters: not applicable to a global cluster; describe its member clusters."]
+    params = _region_params(doc, r.get("account"), r.get("region"))
+    d = r.get("d") or {}
+    groups = []  # (label, kind, name)
+    if r.get("type") == "cluster":
+        if d.get("param_group"):
+            groups.append(("cluster group", "cluster", d["param_group"]))
+        seen = set()
+        for m in d.get("members") or []:
+            pg = m.get("param_group")
+            if pg and pg not in seen:
+                seen.add(pg)
+                groups.append(("member group", "instance", pg))
+    else:
+        for g in d.get("param_groups") or []:
+            groups.append(("instance group", "instance", g.get("name") if isinstance(g, dict) else g))
+        if r.get("type") == "member":
+            cname = (d.get("cluster") or {}).get("name")
+            cluster = next((c for c in doc.get("resources", []) if isinstance(c, dict) and c.get("type") == "cluster"
+                            and c.get("name") == cname and c.get("account") == r.get("account")
+                            and c.get("region") == r.get("region")), None)
+            cg = ((cluster or {}).get("d") or {}).get("param_group")
+            if cg:
+                groups.append(("cluster group", "cluster", cg))
+    out = []
+    for label, kind, gname in groups:
+        out.append("Parameters, %s %s: %s" % (label, gname, _group_params_text(_group(params, kind, gname))))
+    if not groups:
+        out.append("Parameters: no parameter group recorded for this server.")
+    if wanted:
+        v = effective_parameter(doc, r, wanted)
+        out.append("Parameter %s: %s" % (wanted, ("%s (%s, group %s)" % v) if v else "no value in this file"))
+    return out
+
+
+def _period_text(label, o, latest=None, latest_label=""):
+    o = o or {}
+    st = o.get("st") or "n/a"
+    if o.get("have") is None and "have" in o or st in ("OFF", "N/A") and o.get("have") is None:
+        s = "%s: %s" % (label, st)
+    elif o.get("have") is None:
+        s = "%s: %s" % (label, st)
+    else:
+        s = "%s: %s of %s, %s" % (label, o.get("have"), o.get("need"), st)
+    if o.get("full_on"):
+        s += ", full on %s" % o["full_on"]
+    if latest:
+        if latest.get("iso"):
+            s += ". Latest %s %s, %s" % (latest_label, latest["iso"], latest.get("text") or latest.get("st"))
+        elif latest.get("st"):
+            s += ". Latest %s: %s" % (latest_label, latest.get("text") or latest.get("st"))
+    return s
+
+
+def backup_full_lines(r, idx, max_rows):
+    top = _Seen(r)
+    out = []
+    out.append("%s, %s, %s %s, %s, %s" % (top.get("identifier"), top.get("type"), top.get("engine"),
+                                         top.get("engine_version"),
+                                         account_label(idx, top.get("account_id"), top.get("account_name")),
+                                         top.get("region")))
+    out.append("Status: %s" % _or_none(top.get("status")))
+    if top.get("gaps"):
+        out.append("Gaps: %s" % r["gaps"])
+    if r.get("not_yet_due"):
+        out.append("Not yet due: %s" % top.get("not_yet_due"))
+    else:
+        top.get("not_yet_due")
+    if r.get("warnings"):
+        out.append("Warnings: %s" % top.get("warnings"))
+    else:
+        top.get("warnings")
+    if r.get("global_cluster"):
+        out.append("Global cluster: %s (%s)" % (top.get("global_cluster"), top.get("global_role")))
+    else:
+        top.get("global_cluster")
+        top.get("global_role")
+    out.append(_period_text("Daily", top.get("daily")))
+    out.append(_period_text("Weekly", top.get("weekly"), r.get("latest_weekly"), "weekly"))
+    out.append(_period_text("Monthly", top.get("monthly"), r.get("latest_monthly"), "monthly"))
+    top.get("latest_weekly")
+    top.get("latest_monthly")
+    out.append("Yearly: %s" % ((r.get("yearly") or {}).get("st") or "n/a"))
+    top.get("yearly")
+    s = _Seen(r.get("settings") or {})
+    out.append(_join(["Retention: %s days" % _or_none(top.get("retention_days")),
+                      "Backup window %s" % _or_none(s.get("backup_window")),
+                      "Copy tags to snapshot: %s" % yesno(s.get("copy_tags"))]))
+    la = top.get("last_automated_local") or r.get("last_automated_utc")
+    top.get("last_automated_utc")
+    out.append("Last automated backup: %s" % (la or "none"))
+    out.append("Backups held: %s manual, %s automated, %s backup points" % (
+        _or_none(top.get("manual")), _or_none(top.get("automated")), _or_none(top.get("backup_points"))))
+    ret = []
+    for k, lab in (("weekly_retention", "Weekly retention"), ("monthly_retention", "Monthly retention"),
+                   ("yearly_retention", "Yearly retention")):
+        if s.get(k):
+            ret.append("%s %s" % (lab if not ret else lab[0].lower() + lab[1:], s.get(k)))
+    if ret:
+        out.append(", ".join(ret))
+    out.append("Plans: %s" % _or_none(s.get("plans")))
+    if s.get("schedules"):
+        out.append("Schedules: %s" % s.get("schedules"))
+    out.append("Retention mismatch: %s" % (top.get("retention_mismatch") or "none"))
+    top.get("retention_mismatch_count")
+    out.append("Excess: %s" % (top.get("excess") or "none"))
+    top.get("excess_counts")
+    if r.get("over_retention"):
+        out.append("Over retention: %s" % top.get("over_retention"))
+    else:
+        top.get("over_retention")
+    top.get("over_retention_count")
+    pitr = r.get("pitr") or {}
+    top.get("pitr")
+    out.append("Point-in-time recovery: %s%s" % (yesno(pitr.get("on")),
+                                                (", since %s" % pitr["since"]) if pitr.get("since") else ""))
+    out.append("Created: %s, age %s days" % (_or_none(top.get("created")), _or_none(top.get("age_days"))))
+    top.get("created_epoch")
+    rps = r.get("recovery_points") or []
+    top.get("recovery_points")
+    top.get("settings")
+    for k in list(s.obj):
+        s.get(k)
+    extra = top.rest()
+    if extra:
+        out.append(_join(extra))
+    out.append("")
+    out.append("Recovery points (%d):" % len(rps))
+    shown, more = limit_rows(rps, max_rows)
+    for p in shown:
+        line = "%-16s %-8s %-5s %-12s %s" % (p.get("date") or "?", p.get("class") or "?",
+                                            ("%sd" % p["ret"]) if p.get("ret") is not None else ("never" if "ret" in p else "?"),
+                                            "counted" if p.get("counted") else "not counted", p.get("vault") or "")
+        if p.get("status") and p.get("status") != "COMPLETED":
+            line = line.rstrip() + "  (%s)" % p["status"]
+        out.append(line.rstrip())
+    if more:
+        out.append(more.strip())
+    return out
+
+
+PATCH_TYPE_LABEL = {"aurora-cluster": "Aurora cluster", "multi-az-cluster": "Multi-AZ DB cluster",
+                    "instance": "instance", "docdb-cluster": "DocumentDB cluster", "neptune-cluster": "Neptune cluster"}
+
+
+def patch_full_lines(r, idx, max_behind=None):
+    top = _Seen(r)
+    out = []
+    rt = top.get("resource_type")
+    out.append("%s, %s, %s %s, %s, %s" % (top.get("identifier"), PATCH_TYPE_LABEL.get(rt, rt), top.get("engine"),
+                                         top.get("current_version") or "",
+                                         account_label(idx, top.get("account_id"), top.get("account_name")),
+                                         top.get("region")))
+    if top.get("profile"):
+        out[-1] += ", profile %s" % r.get("profile")
+    out.append("Status: %s" % (top.get("compliance_status") or "UNKNOWN"))
+    vb = ["Current version: %s" % _or_none(top.get("current_version")),
+          "Latest minor: %s" % _or_none(top.get("latest_minor_version")),
+          "Versions behind: %s" % _or_none(top.get("versions_behind"))]
+    if max_behind is not None:
+        vb.append("Limit: %s" % max_behind)
+    vb.append("Major version: %s" % _or_none(top.get("major_version")))
+    out.append(_join(vb))
+    out.append("Newer versions: %s" % _or_none(top.get("newer_versions")))
+    out.append(_join(["Default auto upgrade target: %s" % _or_none(top.get("default_auto_upgrade_target")),
+                      "Major upgrade targets: %s" % _or_none(top.get("major_upgrade_targets")),
+                      "Excluded targets: %s" % _or_none(top.get("excluded_targets"))]))
+    if r.get("version_warnings"):
+        out.append("Version warnings: %s" % _val(top.get("version_warnings")))
+    else:
+        top.get("version_warnings")
+    amu = top.get("auto_minor_upgrade")
+    amu_txt = {"true": "on", "false": "off"}.get(str(amu).lower(), _or_none(amu))
+    out.append("Auto minor upgrade: %s" % amu_txt)
+    out.append(_join(["Standard support ends: %s" % _or_none(top.get("standard_support_end")),
+                      "Extended support ends: %s" % _or_none(top.get("extended_support_end")),
+                      "Support days left: %s" % _or_none(top.get("support_days_left"))]))
+    out.append(_join(["Support flag: %s" % _or_none(top.get("support_flag")),
+                      "Past standard support: %s" % _yn(top.get("past_standard_support")),
+                      "Nearing end of support: %s" % _yn(top.get("nearing_end_of_support")),
+                      "Deprecated version: %s" % _yn(top.get("deprecated_version"))]))
+    if r.get("members") or r.get("member_count"):
+        out.append("Members (%s): %s" % (_or_none(top.get("member_count")), _or_none(top.get("members"))))
+    else:
+        top.get("members")
+        top.get("member_count")
+    mw = []
+    if r.get("maint_window_ist"):
+        mw.append(top.get("maint_window_ist") + " IST")
+    else:
+        top.get("maint_window_ist")
+    if r.get("maint_window_utc"):
+        mw.append(top.get("maint_window_utc") + " UTC")
+    else:
+        top.get("maint_window_utc")
+    out.append("Maintenance window: %s" % (" / ".join(mw) if mw else "none"))
+    nm = top.get("next_maintenance")
+    dum = top.get("days_until_maintenance")
+    out.append("Next maintenance: %s%s" % (_or_none(nm), (" (%s days)" % dum) if dum is not None else ""))
+    pc = top.get("pending_actions_count")
+    det = top.get("pending_actions_detail") or []
+    top.get("pending_actions")
+    if det:
+        out.append("Pending actions (%s):" % _or_none(pc if pc is not None else len(det)))
+        for p in det:
+            out.append("  " + (p.get("text") or _val(p)) if isinstance(p, dict) else "  " + str(p))
+    else:
+        out.append("Pending actions: %s" % (pc if pc else "none"))
+    if r.get("global_pending_raw"):
+        out.append("Global pending: %s" % _val(top.get("global_pending_raw")))
+    else:
+        top.get("global_pending_raw")
+    if r.get("note"):
+        out.append("Note: %s" % top.get("note"))
+    else:
+        top.get("note")
+    if r.get("global_cluster"):
+        out.append(_join(["Global cluster: %s" % top.get("global_cluster"), "Role: %s" % _or_none(top.get("global_role")),
+                          "Global ARN: %s" % _or_none(top.get("global_arn"))]))
+    else:
+        top.get("global_cluster")
+        top.get("global_role")
+        top.get("global_arn")
+    out.append("ARN: %s" % _or_none(top.get("arn")))
+    tags = r.get("tags")
+    top.get("tags")
+    if isinstance(tags, dict):
+        out.append("Tags: %s" % (", ".join("%s=%s" % kv for kv in tags.items()) or "none"))
+    else:
+        out.append("Tags: %s" % (tag_text(r) or "none"))
+    extra = top.rest()
+    if extra:
+        out.append(_join(extra))
+    return out
+
+
+def single_server_hit(sel, server, key="identifier"):
+    """The one row a server filter points at: an exact name match, or the only match. Else None."""
+    if not server or not sel:
+        return None
+    low = server.strip().lower()
+    exact = [r for r in sel if (r.get(key) or "").lower() == low]
+    if len(exact) == 1:
+        return exact[0]
+    if not exact and len(sel) == 1:
+        return sel[0]
+    return None
+
+
 # ---------------------------------------------------------------- MCP
 
 READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
@@ -928,7 +1496,8 @@ TOOLS = [
         "name": "backup_status",
         "description": "Backup compliance from the saved rds-backup-compliance JSON report. Filter by account "
                        "(12-digit ID, account name or profile), status (COMPLIANT, NON-COMPLIANT, NOT YET DUE) "
-                       "and server name (part of the name). Returns the report file and its generated time.",
+                       "and server name (part of the name). When the server filter points at one server, its full "
+                       "backup record is returned, including recovery points. Returns the report file and its generated time.",
         "inputSchema": {"type": "object", "properties": {
             "account": {"type": "string", "description": "Account ID, account name or profile, e.g. prod"},
             "status": {"type": "string", "description": "COMPLIANT, NON-COMPLIANT or NOT YET DUE"},
@@ -940,7 +1509,8 @@ TOOLS = [
         "name": "patch_status",
         "description": "Patch (minor version) compliance from the saved rds-patch-compliance JSON report. Filter by "
                        "account (ID, name or profile), status (COMPLIANT, NON-COMPLIANT, UNKNOWN) and server name. "
-                       "Always shows the totals for all accounts first.",
+                       "Always shows the totals for all accounts first. When the server filter points at one server, "
+                       "its full patch record is returned.",
         "inputSchema": {"type": "object", "properties": {
             "account": {"type": "string", "description": "Account ID, account name or profile, e.g. prod"},
             "status": {"type": "string", "description": "COMPLIANT, NON-COMPLIANT or UNKNOWN"},
@@ -971,8 +1541,10 @@ TOOLS = [
     },
     {
         "name": "describe_server",
-        "description": "Details of one server, combined from the inventory data, the backup report and the patch "
-                       "report. Give the server (cluster or instance) identifier.",
+        "description": "All metadata of one server: every inventory detail (endpoints, members, storage, encryption, "
+                       "network, master username and Secrets Manager secret, pending actions, tags, and parameter "
+                       "groups when parameters were collected), plus its full backup record and full patch record. "
+                       "Give the server (cluster, instance, cluster member or global cluster) identifier.",
         "inputSchema": {"type": "object", "properties": {
             "server": {"type": "string", "description": "Server identifier, e.g. orders-aurora"},
             "parameter": {"type": "string", "description": "Optional parameter to include, e.g. rds.force_ssl"}},
@@ -1088,7 +1660,7 @@ def find_conf(argv):
     for a in argv:
         if a.startswith("--config="):
             return a.split("=", 1)[1]
-    env = os.environ.get("RDS_COMPLIANCE_MCP_CONF")
+    env = os.environ.get("RDS_INVENTORY_MCP_CONF")
     if env:
         return env
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), CONF_NAME)
@@ -1099,9 +1671,9 @@ def main(argv):
         print("%s %s" % (SERVER_NAME, SERVER_VERSION))
         return 0
     if "--help" in argv or "-h" in argv:
-        print("Usage: python rds_compliance_mcp.py [--config FILE]\n"
+        print("Usage: python rds_inventory_mcp.py [--config FILE]\n"
               "MCP server over stdio for Claude Desktop. Default config: %s next to this script,\n"
-              "or the file named in RDS_COMPLIANCE_MCP_CONF." % CONF_NAME)
+              "or the file named in RDS_INVENTORY_MCP_CONF." % CONF_NAME)
         return 0
     try:
         sys.stdout.reconfigure(encoding="utf-8", newline="\n")

@@ -47,15 +47,70 @@ In prod-core (111111111111): 20 servers: 12 compliant, 7 non-compliant, 1 unknow
 Tool call: describe_server {"server": "orders-aurora-pg15"}
 
 ~~~
-Sources:
-- Inventory data: tests/fixtures/rds_inventory_explorer_111111111111_222222222222_20261017_120000_data.json (generated 2026-10-17 12:00 IST / 2026-10-17 06:30 UTC)
-- Backup report: tests/fixtures/rds_backup_compliance_111111111111_222222222222_333333333333_20261126_120000.json (generated 2026-11-26 17:30 IST / 2026-11-26 12:00 UTC)
-- Patch report: tests/fixtures/rds_patch_compliance_111111111111_222222222222_20261105_215800.json (generated 2026-11-05 21:58 IST / 2026-11-05 16:28 UTC)
+Inventory data: tests/fixtures/rds_inventory_explorer_111111111111_222222222222_20261017_120000_data.json (generated 2026-10-17 12:00 IST / 2026-10-17 06:30 UTC)
+Backup report: tests/fixtures/rds_backup_compliance_111111111111_222222222222_333333333333_20261126_120000.json (generated 2026-11-26 17:30 IST / 2026-11-26 12:00 UTC)
+Patch report: tests/fixtures/rds_patch_compliance_111111111111_222222222222_20261105_215800.json (generated 2026-11-05 21:58 IST / 2026-11-05 16:28 UTC)
 
-- Inventory: orders-aurora-pg15 is not in the inventory data.
-- Backup: compliant. (prod-payments (111111111111), us-east-1, aurora-postgresql 15.8)
-  - daily 7/7 OK; weekly 4/4 OK; monthly 12/12 OK. Retention 7 days. Last automated backup 2026-11-26 12:30 IST.
-- Patch: compliant. Current 15.8, latest minor 15.12, 2 version(s) behind, limit 2. (prod-core (111111111111), us-east-1, aurora-postgresql)
+Inventory: orders-aurora-pg15 is not in the inventory data.
+
+Backup:
+orders-aurora-pg15, cluster, aurora-postgresql 15.8, prod-payments (111111111111), us-east-1
+Status: COMPLIANT
+Warnings: retention doesn't match: 2 recovery points (2555d, never expires) not counted
+Global cluster: orders-global (primary)
+Daily: 7 of 7, OK
+Weekly: 4 of 4, OK. Latest weekly 2026-11-21, OK
+Monthly: 12 of 12, OK. Latest monthly 2026-11-01, OK
+Yearly: OFF
+Retention: 7 days. Backup window 03:00-03:30. Copy tags to snapshot: off
+Last automated backup: 2026-11-26 12:30 IST
+Backups held: 4 manual, 7 automated, 19 backup points
+Weekly retention 35d, monthly retention 365d
+Plans: prod-rds-plan / monthly-first-sun, prod-rds-plan / weekly-sat
+Schedules: cron(0 4 ? * 1#1 *) (Etc/UTC), cron(0 5 ? * SAT *) (Etc/UTC)
+Retention mismatch: weekly point has 35d, expected 30d (x4)
+Excess: none
+Point-in-time recovery: off
+Created: 2024-03-01 00:00 UTC, age 1000 days
+
+Recovery points (19):
+2026-11-21 Sat   weekly   35d   counted      prod vault
+2026-11-16 Mon   mismatch 2555d not counted  Default
+2026-11-14 Sat   weekly   35d   counted      prod vault
+2026-11-07 Sat   weekly   35d   counted      prod vault
+2026-11-01 Sun   monthly  365d  counted      prod vault
+2026-10-31 Sat   weekly   35d   counted      prod vault
+2026-10-24 Sat   weekly   35d   not counted  prod vault
+2026-10-04 Sun   monthly  365d  counted      prod vault
+2026-09-06 Sun   monthly  365d  counted      prod vault
+2026-08-02 Sun   monthly  365d  counted      prod vault
+2026-07-05 Sun   monthly  365d  counted      prod vault
+2026-06-07 Sun   monthly  365d  counted      prod vault
+2026-05-03 Sun   monthly  365d  counted      prod vault
+2026-04-05 Sun   monthly  365d  counted      prod vault
+2026-03-01 Sun   monthly  365d  counted      prod vault
+2026-02-01 Sun   monthly  365d  counted      prod vault
+2026-01-04 Sun   monthly  365d  counted      prod vault
+2025-12-07 Sun   monthly  365d  counted      prod vault
+2025-11-16 Sun   mismatch never not counted  Default
+
+Patch:
+orders-aurora-pg15, Aurora cluster, aurora-postgresql 15.8, prod-core (111111111111), us-east-1, profile prod
+Status: COMPLIANT
+Current version: 15.8. Latest minor: 15.12. Versions behind: 2. Limit: 2. Major version: 15
+Newer versions: 15.10, 15.12
+Default auto upgrade target: 15.12. Major upgrade targets: 2. Excluded targets: none
+Auto minor upgrade: on
+Standard support ends: 2030-02-17. Extended support ends: 2033-02-21. Support days left: 1199
+Support flag: ok. Past standard support: no. Nearing end of support: no. Deprecated version: no
+Members (3): orders-pg15-1 (writer), orders-pg15-2, orders-pg15-3
+Maintenance window: sun:02:30-sun:03:00 IST / sat:21:00-sat:21:30 UTC
+Next maintenance: 2026-11-12 (6 days)
+Pending actions (2):
+  system-update on cluster (auto-apply 2026-11-22, forced 2026-12-22) - Upgrade to Aurora PostgreSQL 15.8.1 patch
+  os-upgrade on member orders-pg15-2 (opt-in: next-maintenance) - New Operating System update is available
+ARN: arn:aws:rds:us-east-1:111111111111:cluster:orders-aurora-pg15
+Tags: Environment=prod, Owner=orders, Application=orders
 ~~~
 
 ## Give me compliance counts by account.
@@ -94,24 +149,55 @@ Cluster members are not listed separately; use describe_server on a cluster to s
 Tool call: describe_server {"server": "orders-aurora"}
 
 ~~~
-Sources:
-- Inventory data: tests/fixtures/rds_inventory_explorer_111111111111_222222222222_20261017_120000_data.json (generated 2026-10-17 12:00 IST / 2026-10-17 06:30 UTC)
-- Backup report: tests/fixtures/rds_backup_compliance_111111111111_222222222222_333333333333_20261126_120000.json (generated 2026-11-26 17:30 IST / 2026-11-26 12:00 UTC)
-- Patch report: tests/fixtures/rds_patch_compliance_111111111111_222222222222_20261105_215800.json (generated 2026-11-05 21:58 IST / 2026-11-05 16:28 UTC)
+Inventory data: tests/fixtures/rds_inventory_explorer_111111111111_222222222222_20261017_120000_data.json (generated 2026-10-17 12:00 IST / 2026-10-17 06:30 UTC)
+Backup report: tests/fixtures/rds_backup_compliance_111111111111_222222222222_333333333333_20261126_120000.json (generated 2026-11-26 17:30 IST / 2026-11-26 12:00 UTC)
+Patch report: tests/fixtures/rds_patch_compliance_111111111111_222222222222_20261105_215800.json (generated 2026-11-05 21:58 IST / 2026-11-05 16:28 UTC)
 
-Inventory: orders-aurora is a cluster, aurora-mysql 8.0.mysql_aurora.3.08.2, in prod-payments (111111111111), us-east-1. Status: available.
-- 3 members: orders-1 (writer, db.r7g.xlarge), orders-2 (reader, db.r7g.xlarge), orders-3 (reader, db.r7g.xlarge).
-- Deletion protection is on, storage is encrypted, IAM database authentication is on.
-- Backups are kept for 14 days, backup window 00:30-01:00 IST.
-- Maintenance window sun:02:30-sun:03:00 IST.
-- Pending: db-upgrade: Upgrade to 8.0.mysql_aurora.3.10.0 (forced apply 2027-01-15 12:00 IST).
-- Pending: on member orders-2: system-update: Upgrade to Aurora MySQL 3.08.2 patch.
-- Tags: Environment=prod, Owner=orders-team, Application=orders.
-- Endpoint: writer orders-aurora.cluster-cxyzabc123.us-east-1.rds.amazonaws.com
-- Endpoint: reader orders-aurora.cluster-ro-cxyzabc123.us-east-1.rds.amazonaws.com
-- Parameters were not collected in this file.
-- Backup: orders-aurora is not in the backup report.
-- Patch: orders-aurora is not in the patch report.
+orders-aurora, Aurora cluster, aurora-mysql 8.0.mysql_aurora.3.08.2
+Account: prod-payments (111111111111), profile prod, region us-east-1
+Status: available. Engine mode: provisioned. Created: 2025-06-04 12:00 IST
+ARN: arn:aws:rds:us-east-1:111111111111:cluster:orders-aurora
+Resource ID: cluster-ORDERSAURORA
+
+Writer endpoint: orders-aurora.cluster-cxyzabc123.us-east-1.rds.amazonaws.com
+Reader endpoint: orders-aurora.cluster-ro-cxyzabc123.us-east-1.rds.amazonaws.com
+Custom endpoint: orders-reporting (READER, available), orders-reporting.cluster-custom-cxyzabc123.us-east-1.rds.amazonaws.com, static members orders-3
+Port: 3306
+
+Members (3):
+orders-1  writer  tier 0  db.r7g.xlarge  us-east-1a  available  parameter group orders-mysql80  auto minor on  Performance Insights on
+orders-2  reader  tier 1  db.r7g.xlarge  us-east-1b  available  parameter group orders-mysql80  auto minor on  Performance Insights on
+orders-3  reader  tier 2  db.r7g.xlarge  us-east-1c  available  parameter group orders-mysql80  auto minor on  Performance Insights on
+Writer: orders-1
+
+Multi-AZ: yes. Availability zones: us-east-1a, us-east-1b, us-east-1c
+Storage type: aurora-iopt1. Encrypted: yes
+KMS key: arn:aws:kms:us-east-1:111111111111:key/00001111-2222-3333-444444444444
+Subnet group: db-private. Network: IPV4. Security groups: sg-0db0000000000002
+Cluster parameter group: aurora-mysql-custom
+Deletion protection: on. IAM database authentication: on
+Master username: admin. Password managed by RDS: no
+Database name: none
+Backup retention: 14 days. Backup window: 00:30-01:00 IST
+Earliest restorable: 2026-10-03 12:00 IST. Latest restorable: 2026-10-17 11:55 IST
+Copy tags to snapshot: yes
+Maintenance window: sun:02:30-sun:03:00 IST
+Auto minor upgrade on members: 3 on, 0 off
+Certificate on members: rds-ca-rsa2048-g1, valid till 2035-01-03 12:00 IST
+Performance Insights KMS: arn:aws:kms:us-east-1:111111111111:key/9e1f1111-2222-3333-444444444444
+Global cluster: none. Read replicas: none. Log exports: none
+Engine lifecycle: open-source-rds-extended-support
+
+Pending:
+db-upgrade: Upgrade to 8.0.mysql_aurora.3.10.0 (forced apply 2027-01-15 12:00 IST)
+on member orders-2: system-update: Upgrade to Aurora MySQL 3.08.2 patch (next maintenance, 2026-10-23 12:00 IST)
+
+Tags: Environment=prod, Owner=orders-team, Application=orders
+
+Parameters: not collected in this file. Run rds-inventory-explorer with --with-parameters and --save-data to include them.
+
+Backup: orders-aurora is not in the backup report.
+Patch: orders-aurora is not in the patch report.
 ~~~
 
 ## How many databases do I have by engine?
@@ -169,3 +255,137 @@ Parameters were not collected in this file. Run rds-inventory-explorer with --wi
 
 The last question uses the inventory file saved without --with-parameters, so the server says parameters
 were not collected. With a file saved with --with-parameters, the same call lists each resource's value.
+
+## Show me the backups for reports-pg.
+
+Tool call: backup_status {"server": "reports-pg"}
+
+When the server filter points at one server, the full backup record is returned, including every recovery point.
+If it matches several servers, the summary table is returned instead.
+
+~~~
+Backup report: tests/fixtures/rds_backup_compliance_111111111111_222222222222_333333333333_20261126_120000.json (generated 2026-11-26 17:30 IST / 2026-11-26 12:00 UTC)
+
+reports-pg, instance, postgres 16.3, prod-payments (111111111111), us-east-1
+Status: NON-COMPLIANT
+Gaps: daily: retention 3d < 7d; daily 3/7 missing Fri 20 Nov, Sat 21 Nov, Sun 22 Nov, Mon 23 Nov
+Daily: 3 of 7, FAIL
+Weekly: 4 of 4, OK. Latest weekly 2026-11-21, OK
+Monthly: 12 of 12, OK. Latest monthly 2026-11-01, OK
+Yearly: OFF
+Retention: 3 days. Backup window 04:00-04:30. Copy tags to snapshot: on
+Last automated backup: 2026-11-26 13:30 IST
+Backups held: 1 manual, 3 automated, 21 backup points
+Weekly retention 35d, monthly retention 365d
+Plans: prod-rds-plan / monthly-first-sun, prod-rds-plan / weekly-sat
+Schedules: cron(0 4 ? * 1#1 *) (Etc/UTC), cron(0 5 ? * SAT *) (Etc/UTC)
+Retention mismatch: weekly point has 35d, expected 30d (x8)
+Excess: weekly 8 (expected 4-5)
+Point-in-time recovery: off
+Created: 2024-06-09 00:00 UTC, age 900 days
+
+Recovery points (21):
+2026-11-21 Sat   weekly   35d   counted      prod vault
+2026-11-21 Sat   weekly   35d   counted      prod vault
+2026-11-14 Sat   weekly   35d   counted      prod vault
+2026-11-14 Sat   weekly   35d   counted      prod vault
+2026-11-07 Sat   weekly   35d   counted      prod vault
+2026-11-07 Sat   weekly   35d   counted      prod vault
+2026-11-01 Sun   monthly  365d  counted      prod vault
+2026-10-31 Sat   weekly   35d   counted      prod vault
+2026-10-31 Sat   weekly   35d   counted      prod vault
+2026-10-24 Sat   weekly   35d   not counted  prod vault
+2026-10-04 Sun   monthly  365d  counted      prod vault
+2026-09-06 Sun   monthly  365d  counted      prod vault
+2026-08-02 Sun   monthly  365d  counted      prod vault
+2026-07-05 Sun   monthly  365d  counted      prod vault
+2026-06-07 Sun   monthly  365d  counted      prod vault
+2026-05-03 Sun   monthly  365d  counted      prod vault
+2026-04-05 Sun   monthly  365d  counted      prod vault
+2026-03-01 Sun   monthly  365d  counted      prod vault
+2026-02-01 Sun   monthly  365d  counted      prod vault
+2026-01-04 Sun   monthly  365d  counted      prod vault
+2025-12-07 Sun   monthly  365d  counted      prod vault
+~~~
+
+## Show me the patch status of ledger-maz.
+
+Tool call: patch_status {"server": "ledger-maz"}
+
+~~~
+Patch report: tests/fixtures/rds_patch_compliance_111111111111_222222222222_20261105_215800.json (generated 2026-11-05 21:58 IST / 2026-11-05 16:28 UTC)
+
+ledger-maz, Multi-AZ DB cluster, postgres 16.6, prod-core (111111111111), us-east-1, profile prod
+Status: NON-COMPLIANT
+Current version: 16.6. Latest minor: 16.10. Versions behind: 3. Limit: 2. Major version: 16
+Newer versions: 16.8, 16.9, 16.10
+Default auto upgrade target: none. Major upgrade targets: 0. Excluded targets: none
+Auto minor upgrade: on
+Standard support ends: 2030-12-14. Extended support ends: 2033-12-18. Support days left: 1499
+Support flag: ok. Past standard support: no. Nearing end of support: no. Deprecated version: no
+Members (3): ledger-maz-1 (writer), ledger-maz-2, ledger-maz-3
+Maintenance window: sun:02:30-sun:03:00 IST / sat:21:00-sat:21:30 UTC
+Next maintenance: none
+Pending actions: none
+ARN: arn:aws:rds:us-east-1:111111111111:cluster:ledger-maz
+Tags: Environment=prod, Owner=finance, Application=ledger
+~~~
+
+## Show me the metadata for orders-aurora (inventory file saved with --with-parameters).
+
+Tool call: describe_server {"server": "orders-aurora"}
+
+This uses tests/fixtures/inventory_with_parameters_data.json, so the parameter groups of the server are listed.
+
+~~~
+Inventory data: tests/fixtures/inventory_with_parameters_data.json (generated 2026-10-17 12:00 IST / 2026-10-17 06:30 UTC)
+Backup report: tests/fixtures/rds_backup_compliance_111111111111_222222222222_333333333333_20261126_120000.json (generated 2026-11-26 17:30 IST / 2026-11-26 12:00 UTC)
+Patch report: tests/fixtures/rds_patch_compliance_111111111111_222222222222_20261105_215800.json (generated 2026-11-05 21:58 IST / 2026-11-05 16:28 UTC)
+
+orders-aurora, Aurora cluster, aurora-mysql 8.0.mysql_aurora.3.08.2
+Account: 111111111111, profile prod, region us-east-1
+Status: available. Engine mode: provisioned. Created: 2025-06-04 12:00 IST
+ARN: arn:aws:rds:us-east-1:111111111111:cluster:orders-aurora
+Resource ID: cluster-ORDERSAURORA
+
+Writer endpoint: orders-aurora.cluster-cxyzabc123.us-east-1.rds.amazonaws.com
+Reader endpoint: orders-aurora.cluster-ro-cxyzabc123.us-east-1.rds.amazonaws.com
+Custom endpoint: orders-reporting (READER, available), orders-reporting.cluster-custom-cxyzabc123.us-east-1.rds.amazonaws.com, static members orders-3
+Port: 3306
+
+Members (3):
+orders-1  writer  tier 0  db.r7g.xlarge  us-east-1a  available  parameter group orders-mysql80  auto minor on  Performance Insights on
+orders-2  reader  tier 1  db.r7g.xlarge  us-east-1b  available  parameter group orders-mysql80  auto minor on  Performance Insights on
+orders-3  reader  tier 2  db.r7g.xlarge  us-east-1c  available  parameter group orders-mysql80  auto minor on  Performance Insights on
+Writer: orders-1
+
+Multi-AZ: yes. Availability zones: us-east-1a, us-east-1b, us-east-1c
+Storage type: aurora-iopt1. Encrypted: yes
+KMS key: arn:aws:kms:us-east-1:111111111111:key/00001111-2222-3333-444444444444
+Subnet group: db-private. Network: IPV4. Security groups: sg-0db0000000000002
+Cluster parameter group: aurora-mysql-custom
+Deletion protection: on. IAM database authentication: on
+Master username: admin. Password managed by RDS: no
+Database name: none
+Backup retention: 14 days. Backup window: 00:30-01:00 IST
+Earliest restorable: 2026-10-03 12:00 IST. Latest restorable: 2026-10-17 11:55 IST
+Copy tags to snapshot: yes
+Maintenance window: sun:02:30-sun:03:00 IST
+Auto minor upgrade on members: 3 on, 0 off
+Certificate on members: rds-ca-rsa2048-g1, valid till 2035-01-03 12:00 IST
+Performance Insights KMS: arn:aws:kms:us-east-1:111111111111:key/9e1f1111-2222-3333-444444444444
+Global cluster: none. Read replicas: none. Log exports: none
+Engine lifecycle: open-source-rds-extended-support
+
+Pending:
+db-upgrade: Upgrade to 8.0.mysql_aurora.3.10.0 (forced apply 2027-01-15 12:00 IST)
+on member orders-2: system-update: Upgrade to Aurora MySQL 3.08.2 patch (next maintenance, 2026-10-23 12:00 IST)
+
+Tags: Environment=prod, Owner=orders-team, Application=orders
+
+Parameters, cluster group aurora-mysql-custom: require_secure_transport=OFF, binlog_format=ROW, general_log=0
+Parameters, member group orders-mysql80: slow_query_log=1, long_query_time=2
+
+Backup: orders-aurora is not in the backup report.
+Patch: orders-aurora is not in the patch report.
+~~~

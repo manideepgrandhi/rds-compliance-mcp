@@ -1,4 +1,4 @@
-# rds-compliance-mcp
+# rds-inventory-mcp
 
 A local MCP server for Claude Desktop. Ask plain-language questions about your RDS estate, and Claude answers
 from the files your existing reports already write:
@@ -15,7 +15,7 @@ Needs Python 3.8 or newer. Standard library only, so nothing to install with pip
 
 ## Setup
 
-1. Clone this repo and edit `rds_compliance_mcp.conf`. Each data path can be a report file, or a folder. In a
+1. Clone this repo and edit `rds_inventory_mcp.conf`. Each data path can be a report file, or a folder. In a
    folder, the newest file with that report's own name is used:
 
    | Setting | File picked in a folder |
@@ -33,12 +33,12 @@ Needs Python 3.8 or newer. Standard library only, so nothing to install with pip
    ~~~json
    {
      "mcpServers": {
-       "rds-compliance": {
+       "rds-inventory": {
          "command": "python",
          "args": [
-           "C:/tools/rds-compliance-mcp/rds_compliance_mcp.py",
+           "C:/tools/rds-inventory-mcp/rds_inventory_mcp.py",
            "--config",
-           "C:/tools/rds-compliance-mcp/rds_compliance_mcp.conf"
+           "C:/tools/rds-inventory-mcp/rds_inventory_mcp.conf"
          ]
        }
      }
@@ -51,7 +51,7 @@ Needs Python 3.8 or newer. Standard library only, so nothing to install with pip
 
 ## Settings
 
-All settings are in `rds_compliance_mcp.conf` (`key = value`):
+All settings are in `rds_inventory_mcp.conf` (`key = value`):
 
 | Key | Meaning |
 |---|---|
@@ -67,10 +67,10 @@ If a key is missing, the server stops and lists the missing keys. Relative paths
 
 | Tool | What it answers |
 |---|---|
-| `backup_status` | Backup compliance. Filter by account, status (COMPLIANT, NON-COMPLIANT, NOT YET DUE) and server |
-| `patch_status` | Patch (minor version) compliance. Filter by account, status (COMPLIANT, NON-COMPLIANT, UNKNOWN) and server |
+| `backup_status` | Backup compliance. Filter by account, status (COMPLIANT, NON-COMPLIANT, NOT YET DUE) and server. When the server filter points at one server, its full backup record is returned, including recovery points |
+| `patch_status` | Patch (minor version) compliance. Filter by account, status (COMPLIANT, NON-COMPLIANT, UNKNOWN) and server. When the server filter points at one server, its full patch record is returned |
 | `inventory_search` | List or search servers by name, engine, version, tag (`Key=Value`), deletion protection, account, region or type. With `parameter`, look up parameter values |
-| `describe_server` | One server, combining inventory, backup and patch details |
+| `describe_server` | One server: all its inventory metadata (including parameter groups when parameters were collected), plus its full backup and patch records |
 | `counts_by_account` | Counts per account across the three sources. `group_by: engine` adds inventory counts by engine |
 
 Account filters match the 12-digit account ID, the account name or alias in that report, or the profile name
@@ -87,6 +87,7 @@ were not collected in this file.
 - Which servers are non-compliant for backup?
 - How is patch compliance in prod?
 - Tell me about orders-aurora-pg15.
+- Show me the backups for reports-pg.
 - Give me compliance counts by account.
 - Which servers have deletion protection off?
 - Show me the metadata for orders-aurora.
